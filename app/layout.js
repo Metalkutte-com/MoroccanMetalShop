@@ -1,7 +1,7 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "METALKUTTE | Official Rock & Metal Merch Katalog",
+  title: "MOROCCANMETALSHOP | Official Rock & Metal Merch Katalog",
   description: "Über 50.000 offizielle Band-Shirts, Patches, Vinyls, CDs & Merch.",
 };
 
