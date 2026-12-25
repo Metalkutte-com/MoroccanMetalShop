@@ -6,3 +6,12 @@ body {
   background-color: #ffffff;
   color: #111111;
 }
+
+.zombie-blood-text {
+  font-family: var(--font-zombie), cursive;
+  background: linear-gradient(180deg, #ffffff 0%, #f4f4f5 45%, #dc2626 78%, #7f1d1d 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 6px rgba(220, 38, 38, 0.45));
+  letter-spacing: 0.06em;
+}
