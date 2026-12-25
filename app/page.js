@@ -120,10 +120,13 @@ export default function CatalogPage() {
 
           <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(0); }} className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800">
             <option value="">All Categories</option>
-            <option value="T-Shirt">T-Shirts</option>
-            <option value="Hoodie">Hoodies & Sweatshirts</option>
-            <option value="Patch">Patches & Pins</option>
-            <option value="Vinyl">Vinyl / LP</option>
+            <option value="T-Shirts">T-Shirts</option>
+            <option value="Longsleeves">Longsleeves</option>
+            <option value="Hoodies">Hoodies & Sweatshirts</option>
+            <option value="Zipper">Zippers</option>
+            <option value="Jackets">Jackets</option>
+            <option value="Patches & Pins">Patches & Pins</option>
+            <option value="Vinyl">Vinyls / LPs</option>
             <option value="CD">CDs</option>
             <option value="Music Cassette">Cassettes</option>
             <option value="Accessories">Accessories</option>
