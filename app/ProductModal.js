@@ -16,7 +16,7 @@ export default function ProductModal({ product, onClose }) {
     setPos({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
   };
 
-  const waUrl = `https://wa.me{encodeURIComponent(`Hi Moroccan Metal Shop, I would like to ask for the price of: ${product.artist} - ${product.title}`)}`;
+  const waUrl = "https://wa.me" + "4915755561840?text=" + encodeURIComponent(`Hi Moroccan Metal Shop, I would like to ask for the price of: ${product.artist} - ${product.title}`);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onClick={onClose}>
