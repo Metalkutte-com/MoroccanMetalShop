@@ -47,7 +47,7 @@ export default function Header({ search, setSearch, total, setPage }) {
       </div>
 
       <div className="border-t border-zinc-900 bg-zinc-900/90 px-4 py-1.5 text-center text-[11px] font-bold uppercase tracking-widest text-zinc-300">
-        OVER {total > 0 ? total.toLocaleString("en-US") : "50,000+"} ITEMS
+        OFFICIAL LICENSED BAND MERCHANDISE <span className="mx-2 text-red-600">•</span> OVER {total > 0 ? total.toLocaleString("en-US") : "50,000+"} ITEMS
       </div>
     </header>
   );
