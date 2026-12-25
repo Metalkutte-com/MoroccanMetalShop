@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { X, ShieldCheck, ZoomIn } from "lucide-react";
-import { WhatsAppIcon, InstagramIcon } from "./Header";
+import { X, ZoomIn } from "lucide-react";
+import { WhatsAppIcon, InstagramIcon, getWhatsAppUrl, getInstagramUrl } from "./Header";
 
 export default function ProductModal({ product, onClose }) {
   const [imgIdx, setImgIdx] = useState(0);
@@ -16,7 +16,7 @@ export default function ProductModal({ product, onClose }) {
     setPos({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
   };
 
-  const waUrl = "https://wa.me" + "4915755561840?text=" + encodeURIComponent(`Hi Moroccan Metal Shop, I would like to ask for the price of: ${product.artist} - ${product.title}`);
+  const waUrl = getWhatsAppUrl(`Hi Moroccan Metal Shop, I would like to ask for the price of: ${product.artist} - ${product.title}`);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onClick={onClose}>
@@ -38,8 +38,7 @@ export default function ProductModal({ product, onClose }) {
           </div>
 
           <div>
-            <span className="inline-flex items-center gap-1 rounded bg-zinc-100 px-2 py-0.5 text-[11px] font-bold uppercase text-zinc-700"><ShieldCheck className="h-3.5 w-3.5 text-red-600" /> Official Band Merchandise</span>
-            <p className="mt-3 text-2xl font-black uppercase tracking-wide text-red-600 sm:text-3xl">{product.artist}</p>
+            <p className="text-2xl font-black uppercase tracking-wide text-red-600 sm:text-3xl">{product.artist}</p>
             <h2 className="mt-1 text-xl font-bold text-zinc-900">{product.title}</h2>
 
             {product.price ? (
@@ -49,7 +48,7 @@ export default function ProductModal({ product, onClose }) {
                 <p className="text-xs font-semibold text-zinc-600">Price on request – contact us directly:</p>
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   <a href={waUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-emerald-700"><WhatsAppIcon /> WhatsApp (+49 157 55561840)</a>
-                  <a href="https://instagram.com" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 px-3.5 py-2 text-xs font-bold text-white transition hover:opacity-90"><InstagramIcon /> Instagram DM</a>
+                  <a href={getInstagramUrl()} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 px-3.5 py-2 text-xs font-bold text-white transition hover:opacity-90"><InstagramIcon /> Instagram (@moroccanmetalshop)</a>
                 </div>
               </div>
             )}
