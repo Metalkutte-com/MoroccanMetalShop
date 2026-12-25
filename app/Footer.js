@@ -21,8 +21,12 @@ export default function Footer() {
         <div>
           <h3 className="text-xs font-bold uppercase tracking-wider text-white">Contact &amp; Direct Orders</h3>
           <div className="mt-3 flex flex-col gap-2.5 text-sm">
-            <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 font-semibold text-emerald-400 hover:underline"><WhatsAppIcon /> WhatsApp: +49 157 55561840</a>
-            <a href={getInstagramUrl()} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 font-semibold text-pink-400 hover:underline"><InstagramIcon /> Instagram: @moroccanmetalshop</a>
+            <a href={getWhatsAppUrl()} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 font-semibold text-emerald-400 hover:underline">
+              <WhatsAppIcon /> WhatsApp: +49 157 55561840
+            </a>
+            <a href={getInstagramUrl()} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 font-semibold text-pink-400 hover:underline">
+              <InstagramIcon /> Instagram: @moroccanmetalshop
+            </a>
           </div>
         </div>
       </div>
