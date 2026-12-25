@@ -4,19 +4,19 @@ import * as XLSX from "xlsx";
 import { Upload, CheckCircle, AlertCircle, Lock } from "lucide-react";
 
 export default function AdminUploadPage() {
-  const [passwort, setPasswort] = useState("");
-  const [eingeloggt, setEingeloggt] = useState(false);
+  const [password, setPassword] = useState("");
+  const [loggedIn, setLoggedIn] = useState(false);
   const [status, setStatus] = useState("");
-  const [fortschritt, setFortschritt] = useState(0);
-  const [hochladend, setHochladend] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [uploading, setUploading] = useState(false);
 
   async function handleFileUpload(e) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setHochladend(true);
-    setStatus("Lese Excel-Datei ein...");
-    setFortschritt(0);
+    setUploading(true);
+    setStatus("Reading Excel file...");
+    setProgress(0);
 
     const data = await file.arrayBuffer();
     const workbook = XLSX.read(data);
@@ -24,16 +24,16 @@ export default function AdminUploadPage() {
     const rows = XLSX.utils.sheet_to_json(sheet);
 
     const mapped = rows.map((r, i) => {
-      const preisRaw = String(r["Preis"] || r["Price"] || r["price"] || "0").replace(/[£€$,]/g, (m) => (m === "," ? "." : ""));
-      const preis = parseFloat(preisRaw) || null;
+      const priceRaw = String(r["Preis"] || r["Price"] || r["price"] || "0").replace(/[£€$,]/g, (m) => (m === "," ? "." : ""));
+      const price = parseFloat(priceRaw) || null;
       return {
         sku: String(r["SKU"] || r["Item no."] || r["Item number"] || r["Catalog #"] || `ITEM-${i}`).trim(),
-        supplier: String(r["Supplier"] || r["Lieferant"] || "Intern").trim(),
+        supplier: String(r["Supplier"] || r["Lieferant"] || "Internal").trim(),
         artist: String(r["Artist"] || r["Band"] || "").trim(),
         title: String(r["Titel"] || r["Title"] || "").trim(),
         category: String(r["Product Type"] || r["Category"] || r["Format"] || "").trim(),
         sub_category: String(r["Product Type Detail"] || "").trim(),
-        price: preis,
+        price: price,
         stock_info: String(r["Stock pro Größe"] || r["Stock"] || "").trim(),
         sizes: String(r["Größen"] || r["Sizes"] || "").trim(),
         color: String(r["Colour"] || r["Color"] || "").trim(),
@@ -48,7 +48,7 @@ export default function AdminUploadPage() {
       };
     }).filter((item) => item.title || item.sku);
 
-    setStatus(`${mapped.length.toLocaleString("de-DE")} Artikel erkannt. Starte Upload...`);
+    setStatus(`${mapped.length.toLocaleString("en-US")} items detected. Starting upload...`);
 
     const BATCH = 500;
     for (let i = 0; i < mapped.length; i += BATCH) {
@@ -56,46 +56,35 @@ export default function AdminUploadPage() {
       const res = await fetch("/api/upload", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password: passwort, items: chunk }),
+        body: JSON.stringify({ password, items: chunk }),
       });
 
       if (!res.ok) {
         const err = await res.json();
-        setStatus(`Fehler: ${err.error || "Upload fehlgeschlagen"}`);
-        setHochladend(false);
+        setStatus(`Error: ${err.error || "Upload failed"}`);
+        setUploading(false);
         return;
       }
 
       const pct = Math.min(100, Math.round(((i + chunk.length) / mapped.length) * 100));
-      setFortschritt(pct);
-      setStatus(`Hochgeladen: ${Math.min(i + chunk.length, mapped.length).toLocaleString("de-DE")} / ${mapped.length.toLocaleString("de-DE")} (${pct}%)`);
+      setProgress(pct);
+      setStatus(`Uploaded: ${Math.min(i + chunk.length, mapped.length).toLocaleString("en-US")} / ${mapped.length.toLocaleString("en-US")} (${pct}%)`);
     }
 
-    setStatus(`FERTIG! Alle ${mapped.length.toLocaleString("de-DE")} Artikel sind jetzt live im Katalog.`);
-    setHochladend(false);
+    setStatus(`DONE! All ${mapped.length.toLocaleString("en-US")} items are now live in the catalog.`);
+    setUploading(false);
   }
 
-  if (!eingeloggt) {
+  if (!loggedIn) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-zinc-950 p-4">
         <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xl">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-zinc-900 text-white">
             <Lock className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-center text-xl font-black text-zinc-900">Admin Katalog-Upload</h1>
-          <input
-            type="password"
-            value={passwort}
-            onChange={(e) => setPasswort(e.target.value)}
-            placeholder="Admin-Passwort eingeben"
-            className="mt-5 w-full rounded-lg border border-zinc-300 px-4 py-2.5 text-sm"
-          />
-          <button
-            onClick={() => passwort && setEingeloggt(true)}
-            className="mt-4 w-full rounded-lg bg-zinc-950 py-2.5 text-sm font-bold text-white hover:bg-zinc-800"
-          >
-            Anmelden
-          </button>
+          <h1 className="mt-4 text-center text-xl font-black text-zinc-900">Admin Catalog Upload</h1>
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter admin password" className="mt-5 w-full rounded-lg border border-zinc-300 px-4 py-2.5 text-sm" />
+          <button onClick={() => password && setLoggedIn(true)} className="mt-4 w-full rounded-lg bg-zinc-950 py-2.5 text-sm font-bold text-white hover:bg-zinc-800">Sign In</button>
         </div>
       </div>
     );
@@ -104,27 +93,24 @@ export default function AdminUploadPage() {
   return (
     <div className="min-h-screen bg-zinc-50 p-8">
       <div className="mx-auto max-w-xl rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-black text-zinc-950">Excel-Katalog hochladen</h1>
-        <p className="mt-1 text-sm text-zinc-500">Wähle deine Master-Excel (.xlsx oder .csv) aus.</p>
+        <h1 className="text-2xl font-black text-zinc-950">Upload Excel Catalog</h1>
+        <p className="mt-1 text-sm text-zinc-500">Select your master Excel (.xlsx or .csv) file.</p>
         <label className="mt-6 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 bg-zinc-50 p-10 transition hover:border-zinc-900">
           <Upload className="h-10 w-10 text-zinc-400" />
-          <span className="mt-3 text-sm font-bold text-zinc-800">Excel- oder CSV-Datei auswählen</span>
-          <input type="file" accept=".xlsx,.xls,.csv" disabled={hochladend} onChange={handleFileUpload} className="hidden" />
+          <span className="mt-3 text-sm font-bold text-zinc-800">Select Excel or CSV file</span>
+          <input type="file" accept=".xlsx,.xls,.csv" disabled={uploading} onChange={handleFileUpload} className="hidden" />
         </label>
         {status && (
           <div className="mt-6 rounded-xl bg-zinc-100 p-4">
             <div className="flex items-center gap-2 text-sm font-semibold text-zinc-800">
-              {fortschritt === 100 ? <CheckCircle className="h-5 w-5 text-green-600" /> : <AlertCircle className="h-5 w-5 text-zinc-600" />}
+              {progress === 100 ? <CheckCircle className="h-5 w-5 text-green-600" /> : <AlertCircle className="h-5 w-5 text-zinc-600" />}
               <span>{status}</span>
             </div>
-            {fortschritt > 0 && (
-              <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-zinc-200">
-                <div className="h-full bg-red-600 transition-all" style={{ width: `${fortschritt}%` }} />
-              </div>
-            )}
+            {progress > 0 && <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-zinc-200"><div className="h-full bg-red-600 transition-all" style={{ width: `${progress}%` }} /></div>}
           </div>
         )}
       </div>
     </div>
   );
 }
+
