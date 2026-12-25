@@ -53,7 +53,7 @@ export default function CatalogPage() {
       .range(page * PER_PAGE, (page + 1) * PER_PAGE - 1);
 
     if (search.trim()) {
-      query = query.or(`artist.ilike.%${search}%,title.ilike.%${search}%,sku.ilike.%${search}%`);
+      query = query.or(`artist.ilike.%${search}%,title.ilike.%${search}%`);
     }
     if (band) query = query.eq("artist", band);
     if (category) query = query.eq("category", category);
@@ -88,7 +88,7 @@ export default function CatalogPage() {
               type="text"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(0); }}
-              placeholder="Search band, album, design or SKU..."
+              placeholder="Search band, album or design..."
               className="w-full rounded-lg border border-zinc-800 bg-zinc-900 py-2.5 pl-11 pr-10 text-sm text-white placeholder-zinc-400 focus:border-red-600 focus:outline-none"
             />
             {search && (
@@ -105,7 +105,6 @@ export default function CatalogPage() {
           </div>
         </div>
       </header>
-
       <div className="border-b border-zinc-200 bg-zinc-50">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
           <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-500">
@@ -169,7 +168,6 @@ export default function CatalogPage() {
                   <h2 className="mt-0.5 line-clamp-2 text-sm font-semibold text-zinc-900">{p.title}</h2>
                   <div className="mt-2.5 flex items-center justify-between border-t border-zinc-100 pt-2">
                     <span className="text-base font-black text-zinc-950">{p.price ? `${Number(p.price).toFixed(2)} €` : "Price on request"}</span>
-                    <span className="text-[11px] text-zinc-400">{p.sku}</span>
                   </div>
                 </div>
               </div>
@@ -208,7 +206,6 @@ export default function CatalogPage() {
                 <h2 className="mt-1 text-2xl font-black text-zinc-950">{activeProduct.title}</h2>
                 <p className="mt-4 text-3xl font-black text-zinc-950">{activeProduct.price ? `${Number(activeProduct.price).toFixed(2)} €` : "Price on request"}</p>
                 <div className="mt-6 space-y-2 border-y border-zinc-200 py-4 text-sm">
-                  <div className="flex justify-between"><span className="text-zinc-500">SKU:</span><span className="font-bold">{activeProduct.sku}</span></div>
                   {activeProduct.category && <div className="flex justify-between"><span className="text-zinc-500">Category:</span><span className="font-bold">{activeProduct.category}</span></div>}
                   {activeProduct.genre && <div className="flex justify-between"><span className="text-zinc-500">Genre:</span><span className="font-bold">{activeProduct.genre}</span></div>}
                   {activeProduct.color && <div className="flex justify-between"><span className="text-zinc-500">Color:</span><span className="font-bold">{activeProduct.color}</span></div>}
