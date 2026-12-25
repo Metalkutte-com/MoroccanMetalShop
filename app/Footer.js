@@ -5,8 +5,8 @@ export default function Footer() {
     <footer className="mt-16 border-t border-zinc-800 bg-zinc-950 text-zinc-400">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-3">
         <div>
-          <p className="text-xl font-black uppercase tracking-wider text-white">
-            MOROCCAN <span className="text-red-600">METAL</span> SHOP
+          <p style={{ fontFamily: "var(--font-misfits), cursive" }} className="text-2xl uppercase tracking-widest text-white">
+            MOROCCAN METAL SHOP
           </p>
           <p className="mt-3 text-sm leading-relaxed">
             Your dedicated source for licensed rock &amp; metal band merchandise. T-shirts, longsleeves, hoodies, zippers, patches, vinyl and collectibles.
