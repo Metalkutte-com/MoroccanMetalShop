@@ -1,4 +1,4 @@
-import { Search, X, ShieldCheck } from "lucide-react";
+import { Search, X } from "lucide-react";
 
 export const WhatsAppIcon = ({ className = "h-4 w-4" }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -12,38 +12,44 @@ export const InstagramIcon = ({ className = "h-4 w-4" }) => (
   </svg>
 );
 
+export const getWhatsAppUrl = (text = "") => {
+  const base = ["https:/", "wa.me", "4915755561840"].join("/");
+  return text ? `${base}?text=${encodeURIComponent(text)}` : base;
+};
+
+export const getInstagramUrl = () => ["https:/", "www.instagram.com", "moroccanmetalshop", ""].join("/");
+
 export default function Header({ search, setSearch, total, setPage }) {
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-red-800 bg-zinc-950 text-white shadow-lg">
+    <header className="sticky top-0 z-40 border-b border-zinc-800 bg-zinc-950 text-white shadow-md">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center justify-between">
-          <a href="/" className="inline-block">
-            <span style={{ fontFamily: "var(--font-zombie), cursive", textShadow: "0 3px 10px rgba(220,38,38,0.85)" }} className="text-2xl tracking-widest text-red-600 sm:text-4xl">
-              MOROCCAN <span className="text-white">METAL</span> SHOP
-            </span>
-            <svg viewBox="0 0 220 14" className="mt-0.5 h-3 w-48 fill-red-700 opacity-90">
-              <path d="M0,0 L220,0 L220,2 C205,2 203,11 199,11 C195,11 194,2 180,2 C160,2 158,14 154,14 C150,14 148,2 125,2 C105,2 103,9 100,9 C97,9 95,2 70,2 C52,2 49,13 45,13 C41,13 39,2 20,2 C10,2 8,8 5,8 C2,8 0,2 0,2 Z" />
-            </svg>
+          <a href="/" className="flex items-center gap-2 text-2xl font-black uppercase tracking-wider sm:text-3xl">
+            <span className="text-white">MOROCCAN</span>
+            <span className="text-red-600">METAL</span>
+            <span className="text-white">SHOP</span>
           </a>
-          <span className="rounded bg-zinc-800 px-2.5 py-1 text-xs font-semibold text-zinc-300 md:hidden">{total.toLocaleString("en-US")} Items</span>
         </div>
 
         <div className="relative max-w-xl flex-1">
           <Search className="absolute left-3.5 top-3 h-5 w-5 text-zinc-400" />
-          <input type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} placeholder="Search band, album or design..." className="w-full rounded-lg border border-zinc-800 bg-zinc-900 py-2.5 pl-11 pr-10 text-sm text-white placeholder-zinc-400 focus:border-red-600 focus:outline-none" />
-          {search && <button onClick={() => setSearch("")} className="absolute right-3 top-2.5 text-zinc-400 hover:text-white"><X className="h-5 w-5" /></button>}
-        </div>
-
-        <div className="hidden items-center gap-3 md:flex">
-          <a href="https://wa.me" target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-lg bg-emerald-600/20 px-3 py-1.5 text-xs font-bold text-emerald-400 transition hover:bg-emerald-600/30"><WhatsAppIcon /> WhatsApp</a>
-          <a href="https://instagram.com" target="_blank" rel="noreferrer" className="flex items-center gap-1.5 rounded-lg bg-pink-600/20 px-3 py-1.5 text-xs font-bold text-pink-400 transition hover:bg-pink-600/30"><InstagramIcon /> Instagram</a>
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(0); }}
+            placeholder="Search band, album or design..."
+            className="w-full rounded-lg border border-zinc-800 bg-zinc-900 py-2.5 pl-11 pr-10 text-sm text-white placeholder-zinc-400 focus:border-red-600 focus:outline-none"
+          />
+          {search && (
+            <button onClick={() => setSearch("")} className="absolute right-3 top-2.5 text-zinc-400 hover:text-white">
+              <X className="h-5 w-5" />
+            </button>
+          )}
         </div>
       </div>
 
-      <div className="border-t border-zinc-900 bg-zinc-900/90 px-4 py-1.5 text-center text-[11px] font-medium uppercase tracking-wider text-zinc-300">
-        <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-red-500" /> 100% Official Licensed Band Merchandise</span>
-        <span className="mx-3 text-zinc-600">•</span>
-        <span>Over {total > 0 ? total.toLocaleString("en-US") : "50,000+"} Underground & Classic Metal Items</span>
+      <div className="border-t border-zinc-900 bg-zinc-900/90 px-4 py-1.5 text-center text-[11px] font-bold uppercase tracking-widest text-zinc-300">
+        OVER {total > 0 ? total.toLocaleString("en-US") : "50,000+"} ITEMS
       </div>
     </header>
   );
