@@ -160,7 +160,7 @@ export default function CatalogPage() {
             {products.map((p) => (
               <div key={p.id} onClick={() => { setActiveProduct(p); setActiveImgIdx(0); }} className="group cursor-pointer rounded-xl border border-zinc-200 bg-white p-3.5 transition-all hover:-translate-y-1 hover:shadow-lg">
                 <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-white">
-                  {p.image_1 ? <img src={p.image_1} alt={p.title} loading="lazy" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" /> : <div className="flex h-full w-full items-center justify-center bg-zinc-50 text-xs text-zinc-400">No Image</div>}
+                  {p.image_1 ? <img referrerPolicy="no-referrer" src={p.image_1} alt={p.title} loading="lazy" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" /> : <div className="flex h-full w-full items-center justify-center bg-zinc-50 text-xs text-zinc-400">No Image</div>}
                   {p.category && <span className="absolute left-2 top-2 rounded bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold uppercase text-white">{p.category}</span>}
                 </div>
                 <div className="mt-3">
@@ -191,12 +191,12 @@ export default function CatalogPage() {
             <div className="grid gap-8 md:grid-cols-2">
               <div>
                 <div className="aspect-square w-full overflow-hidden rounded-xl border border-zinc-100 bg-white p-4">
-                  <img src={getImages(activeProduct)[activeImgIdx] || activeProduct.image_1} alt={activeProduct.title} className="h-full w-full object-contain" />
+                  <img referrerPolicy="no-referrer" src={getImages(activeProduct)[activeImgIdx] || activeProduct.image_1} alt={activeProduct.title} className="h-full w-full object-contain" />
                 </div>
                 {getImages(activeProduct).length > 1 && (
                   <div className="mt-3 flex gap-2">
                     {getImages(activeProduct).map((img, i) => (
-                      <button key={i} onClick={() => setActiveImgIdx(i)} className={`h-16 w-16 overflow-hidden rounded-lg border-2 bg-white p-1 ${activeImgIdx === i ? "border-red-600" : "border-zinc-200"}`}><img src={img} alt="" className="h-full w-full object-contain" /></button>
+                      <button key={i} onClick={() => setActiveImgIdx(i)} className={`h-16 w-16 overflow-hidden rounded-lg border-2 bg-white p-1 ${activeImgIdx === i ? "border-red-600" : "border-zinc-200"}`}><img referrerPolicy="no-referrer" src={img} alt="" className="h-full w-full object-contain" /></button>
                     ))}
                   </div>
                 )}
