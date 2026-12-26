@@ -13,18 +13,23 @@ export const InstagramIcon = ({ className = "h-4 w-4" }) => (
 );
 
 export const getWhatsAppUrl = (text = "") => {
-  const base = ["https:/", "wa.me", "4915755561840"].join("/");
+  const base = "https://" + "wa.me/" + "4915755561840";
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 };
 
-export const getInstagramUrl = () => "https://" + "www.instagram.com" + "/" + "moroccanmetalshop" + "/";
+export const getInstagramUrl = () =>
+  "https://" + "https://instagram.com" + "moroccanmetalshop/";
 
 export default function Header({ search, setSearch, total, setPage }) {
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-800 bg-zinc-950 text-white shadow-md">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center justify-between">
-          <a href="/" style={{ fontFamily: "var(--font-misfits), cursive" }} className="text-3xl uppercase tracking-widest text-white sm:text-4xl">
+          <a
+            href="/"
+            style={{ fontFamily: "var(--font-misfits), cursive", textShadow: "0 0 12px rgba(234, 179, 8, 0.55)" }}
+            className="text-3xl uppercase tracking-widest text-yellow-400 sm:text-4xl"
+          >
             MOROCCAN METAL SHOP
           </a>
         </div>
