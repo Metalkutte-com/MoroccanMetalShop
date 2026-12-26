@@ -2,20 +2,23 @@
 import { useState, useEffect } from "react";
 import { X, Search, Check } from "lucide-react";
 
-const LETTERS = ["ALL", "0-9", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")];
+const LETTERS = ["0-9", ..."ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""), "ALL"];
 
 export default function FilterModal({ isOpen, title, options, selected, onConfirm, onClose, searchable = false, showAlphabet = false }) {
   const [temp, setTemp] = useState([]);
   const [q, setQ] = useState("");
   const [letter, setLetter] = useState("ALL");
+  const [showAll, setShowAll] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
       setTemp(selected || []);
       setQ("");
-      setLetter("ALL");
+      setShowAll(false);
+      // Wenn mehr als 150 Bands vorhanden sind, direkt übersichtlich bei "A" starten
+      setLetter(showAlphabet && options.length > 150 ? "A" : "ALL");
     }
-  }, [isOpen, selected]);
+  }, [isOpen, selected, showAlphabet, options.length]);
 
   if (!isOpen) return null;
 
@@ -34,6 +37,9 @@ export default function FilterModal({ isOpen, title, options, selected, onConfir
     return matchesLetter(item.value);
   });
 
+  const LIMIT = 90;
+  const visibleItems = showAlphabet && !q.trim() && !showAll ? filtered.slice(0, LIMIT) : filtered;
+
   const toggle = (val) => {
     setTemp((prev) => (prev.includes(val) ? prev.filter((x) => x !== val) : [...prev, val]));
   };
@@ -42,7 +48,7 @@ export default function FilterModal({ isOpen, title, options, selected, onConfir
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-5 backdrop-blur-sm" onClick={onClose}>
       <div
         className={`flex flex-col rounded-2xl bg-white shadow-2xl ${
-          showAlphabet ? "h-[92vh] w-full max-w-6xl" : "max-h-[85vh] w-full max-w-2xl"
+          showAlphabet ? "h-[90vh] w-full max-w-5xl" : "max-h-[85vh] w-full max-w-2xl"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
@@ -72,7 +78,7 @@ export default function FilterModal({ isOpen, title, options, selected, onConfir
                 type="text"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder={`Type to filter ${items.length.toLocaleString("en-US")} ${title.toLowerCase()}...`}
+                placeholder={`Search ${items.length.toLocaleString("en-US")} ${title.toLowerCase()}...`}
                 className="w-full rounded-lg border border-zinc-300 bg-white py-2 pl-10 pr-8 text-sm text-zinc-900 focus:border-red-600 focus:outline-none"
               />
               {q && (
@@ -88,7 +94,7 @@ export default function FilterModal({ isOpen, title, options, selected, onConfir
                   <button
                     key={l}
                     type="button"
-                    onClick={() => setLetter(l)}
+                    onClick={() => { setLetter(l); setShowAll(false); }}
                     className={`rounded px-2 py-1 text-xs font-bold transition ${
                       letter === l ? "bg-zinc-950 text-yellow-400 shadow-sm" : "bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100"
                     }`}
@@ -115,45 +121,57 @@ export default function FilterModal({ isOpen, title, options, selected, onConfir
           </div>
         )}
 
-        {/* MEHRSPALTIGE LISTE */}
+        {/* SCHLANKE 3-SPALTEN-TEXTLISTE (OHNE DICKE KÄSTCHEN) */}
         <div className="flex-1 overflow-y-auto px-5 py-3">
           {showAlphabet && (
-            <p className="mb-2.5 text-xs font-semibold text-zinc-500">
-              Showing {filtered.length.toLocaleString("en-US")} {filtered.length === 1 ? "band" : "bands"}
+            <p className="mb-3 text-xs font-semibold text-zinc-500">
+              Showing {visibleItems.length.toLocaleString("en-US")} of {filtered.length.toLocaleString("en-US")} {filtered.length === 1 ? "band" : "bands"}
               {letter !== "ALL" && !q.trim() ? ` under "${letter}"` : ""}
             </p>
           )}
 
-          {filtered.length === 0 ? (
+          {visibleItems.length === 0 ? (
             <p className="py-12 text-center text-sm text-zinc-400">No matches found</p>
           ) : (
-            <div className={`grid gap-1.5 ${showAlphabet ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" : "grid-cols-1 sm:grid-cols-2"}`}>
-              {filtered.map((item) => {
+            <div className={`grid gap-x-6 gap-y-1 ${showAlphabet ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3" : "grid-cols-1 sm:grid-cols-2"}`}>
+              {visibleItems.map((item) => {
                 const active = temp.includes(item.value);
                 return (
                   <button
                     key={item.value}
                     type="button"
                     onClick={() => toggle(item.value)}
-                    className={`flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-xs sm:text-sm font-medium transition ${
-                      active ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50"
+                    className={`flex items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-sm transition ${
+                      active ? "bg-red-50 font-bold text-red-700" : "text-zinc-800 hover:bg-zinc-100"
                     }`}
                   >
-                    <span className="truncate pr-1.5">
+                    <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${active ? "border-red-600 bg-red-600 text-white" : "border-zinc-300 bg-white"}`}>
+                      {active && <Check className="h-3 w-3" />}
+                    </span>
+                    <span className="truncate">
                       {item.value}
                       {item.count !== null && <span className="ml-1 text-xs font-normal text-zinc-400">({item.count})</span>}
-                    </span>
-                    <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${active ? "border-red-600 bg-red-600 text-white" : "border-zinc-300"}`}>
-                      {active && <Check className="h-3 w-3" />}
                     </span>
                   </button>
                 );
               })}
             </div>
           )}
+
+          {showAlphabet && !q.trim() && !showAll && filtered.length > LIMIT && (
+            <div className="mt-5 text-center">
+              <button
+                type="button"
+                onClick={() => setShowAll(true)}
+                className="rounded-lg border border-zinc-300 bg-zinc-50 px-4 py-2 text-xs font-bold uppercase tracking-wider text-zinc-800 hover:bg-zinc-100"
+              >
+                Show all {filtered.length.toLocaleString("en-US")} bands under "{letter}"
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* FUSSZEILE MIT CLEAR & CONFIRM */}
+        {/* FUSSZEILE */}
         <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-5 py-3.5 rounded-b-2xl">
           <button type="button" onClick={() => setTemp([])} className="text-xs font-bold uppercase tracking-wider text-zinc-500 hover:text-red-600">
             Clear ({temp.length})
