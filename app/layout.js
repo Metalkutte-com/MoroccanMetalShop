@@ -1,8 +1,4 @@
 import "./globals.css";
-import { Freckle_Face, Inter } from "next/font/google";
-
-const inter = Inter({ subsets: ["latin"] });
-export const logoFont = Freckle_Face({ weight: "400", subsets: ["latin"] });
 
 export const metadata = {
   title: "MOROCCAN METAL SHOP | Official Band Merchandise",
@@ -12,7 +8,12 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className={`${inter.className} bg-white text-zinc-900 antialiased`}>{children}</body>
+      <head>
+        <link rel="preconnect" href="https://googleapis.com" />
+        <link rel="preconnect" href="https://gstatic.com" crossOrigin="anonymous" />
+        <link href="https://googleapis.com" rel="stylesheet" />
+      </head>
+      <body className="bg-white text-zinc-900 antialiased">{children}</body>
     </html>
   );
 }
