@@ -38,17 +38,11 @@ export default function CatalogPage() {
   const PER_PAGE = 48;
 
   useEffect(() => {
-    supabase
-      .from("public_products")
-      .select("artist")
-      .not("artist", "is", null)
-      .neq("artist", "")
-      .limit(10000)
-      .then(({ data }) => {
-        if (data) {
-          setBands([...new Set(data.map((d) => d.artist.trim()))].sort((a, b) => a.localeCompare(b)));
-        }
-      });
+    supabase.rpc("get_band_counts").then(({ data }) => {
+      if (data) {
+        setBands(data.map((d) => ({ value: d.artist, count: d.item_count })));
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -72,8 +66,7 @@ export default function CatalogPage() {
       setLoading(false);
     });
   }, [search, selectedBands, selectedCats, selectedGenres, page]);
-
-    const hasActiveFilters = search || selectedBands.length > 0 || selectedCats.length > 0 || selectedGenres.length > 0;
+  const hasActiveFilters = search || selectedBands.length > 0 || selectedCats.length > 0 || selectedGenres.length > 0;
 
   return (
     <div className="flex min-h-screen flex-col bg-white">
@@ -181,6 +174,7 @@ export default function CatalogPage() {
         options={bands}
         selected={selectedBands}
         searchable={true}
+        showAlphabet={true}
         onConfirm={(vals) => { setSelectedBands(vals); setPage(0); }}
         onClose={() => setOpenModal(null)}
       />
@@ -207,4 +201,3 @@ export default function CatalogPage() {
     </div>
   );
 }
-
