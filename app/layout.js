@@ -1,8 +1,8 @@
 import "./globals.css";
-import { Metal_Mania, Inter } from "next/font/google";
+import { Freckle_Face, Inter } from "next/font/google";
 
 const inter = Inter({ subsets: ["latin"] });
-const misfitsFont = Metal_Mania({ weight: "400", subsets: ["latin"], variable: "--font-misfits" });
+export const logoFont = Freckle_Face({ weight: "400", subsets: ["latin"] });
 
 export const metadata = {
   title: "MOROCCAN METAL SHOP | Official Band Merchandise",
@@ -11,7 +11,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={misfitsFont.variable}>
+    <html lang="en">
       <body className={`${inter.className} bg-white text-zinc-900 antialiased`}>{children}</body>
     </html>
   );
