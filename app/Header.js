@@ -57,11 +57,11 @@ export default function Header({ search, setSearch, setPage }) {
           <a
             href="/"
             style={{ fontFamily: "var(--font-logo), cursive", textShadow: "0 0 12px rgba(234, 179, 8, 0.55)" }}
-            className="text-3xl uppercase tracking-widest text-yellow-400 sm:text-4xl"
+            className="text-3xl tracking-wider text-yellow-400 sm:text-5xl"
           >
-            MOROCCAN METAL SHOP
+            Moroccan Metal Shop
           </a>
-        </div>
+
 
         <div className="relative max-w-xl flex-1">
           <Search className="absolute left-3.5 top-3 h-5 w-5 text-zinc-400" />
