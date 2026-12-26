@@ -1,5 +1,5 @@
 import { Search, X } from "lucide-react";
-import { logoFont } from "./layout";
+
 export const WhatsAppIcon = ({ className = "h-4 w-4" }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
     <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.758.459 3.473 1.332 4.988L2 22l5.184-1.359a9.927 9.927 0 0 0 4.847 1.258h.004c5.515 0 9.969-4.454 9.969-9.969A9.93 9.93 0 0 0 19.08 4.92 9.903 9.903 0 0 0 12.031 2zm5.82 14.129c-.246.692-1.43 1.324-1.984 1.406-.508.075-1.15.107-1.855-.117-.428-.136-.977-.318-1.682-.622-2.961-1.277-4.895-4.258-5.043-4.455-.148-.197-1.205-1.602-1.205-3.056 0-1.454.762-2.169 1.033-2.465.271-.296.591-.37.788-.37.197 0 .394.002.566.01.181.009.424-.069.664.506.246.591.837 2.045.911 2.193.074.148.123.32.025.517-.099.197-.148.32-.296.493-.148.173-.311.386-.444.518-.148.148-.302.309-.13.605.173.296.767 1.265 1.646 2.049 1.131 1.008 2.084 1.32 2.38 1.468.296.148.468.123.641-.074.173-.197.739-.862.936-1.158.197-.296.394-.246.665-.148.271.099 1.725.813 2.021.961.296.148.493.222.567.345.074.123.074.714-.172 1.406z" />
@@ -25,13 +25,13 @@ export default function Header({ search, setSearch, total, setPage }) {
     <header className="sticky top-0 z-40 border-b border-zinc-800 bg-zinc-950 text-white shadow-md">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center justify-between">
-       <a
-         href="/"
-         style={{ textShadow: "0 0 12px rgba(234, 179, 8, 0.55)" }}
-         className={`${logoFont.className} text-3xl uppercase tracking-widest text-yellow-400 sm:text-4xl`}
-       >
-         MOROCCAN METAL SHOP
-       </a>
+          <a
+            href="/"
+            style={{ fontFamily: "'Freckle Face', cursive", textShadow: "0 0 12px rgba(234, 179, 8, 0.55)" }}
+            className="text-3xl uppercase tracking-widest text-yellow-400 sm:text-4xl"
+          >
+            MOROCCAN METAL SHOP
+          </a>
         </div>
 
         <div className="relative max-w-xl flex-1">
