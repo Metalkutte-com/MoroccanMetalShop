@@ -19,12 +19,12 @@ export default function FilterModal({ isOpen, title, options, selected, onConfir
 
   if (!isOpen) return null;
 
-  const normalize = (opt) => (typeof opt === "string" ? { value: opt, count: null } : opt);
-  const items = options.map(normalize);
+  const items = options.map((opt) => (typeof opt === "string" ? { value: opt, count: null } : opt));
 
   const matchesLetter = (name) => {
     if (!showAlphabet || letter === "ALL") return true;
-    const first = name.trim().charAt(0).toUpperCase();
+    const clean = name.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const first = clean.charAt(0).toUpperCase();
     if (letter === "0-9") return !/^[A-Z]/.test(first);
     return first === letter;
   };
@@ -39,39 +39,58 @@ export default function FilterModal({ isOpen, title, options, selected, onConfir
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onClick={onClose}>
-      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4">
-          <h3 className="text-base font-black uppercase tracking-wider text-zinc-900">
-            Select {title} {temp.length > 0 && <span className="ml-1.5 rounded-full bg-red-600 px-2 py-0.5 text-xs text-white">{temp.length}</span>}
-          </h3>
-          <button onClick={onClose} className="rounded-full bg-zinc-100 p-1.5 text-zinc-600 hover:bg-zinc-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-5 backdrop-blur-sm" onClick={onClose}>
+      <div
+        className={`flex flex-col rounded-2xl bg-white shadow-2xl ${
+          showAlphabet ? "h-[92vh] w-full max-w-6xl" : "max-h-[85vh] w-full max-w-2xl"
+        }`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* KOPFZEILE */}
+        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-3.5">
+          <div className="flex items-center gap-3">
+            <h3 className="text-base font-black uppercase tracking-wider text-zinc-900 sm:text-lg">
+              Select {title}
+            </h3>
+            {temp.length > 0 && (
+              <span className="rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-bold text-white">
+                {temp.length} selected
+              </span>
+            )}
+          </div>
+          <button onClick={onClose} className="rounded-full bg-zinc-100 p-2 text-zinc-600 hover:bg-zinc-200">
             <X className="h-4 w-4" />
           </button>
         </div>
 
+        {/* SUCHE + A-Z LEISTE + AUSGEWÄHLTE CHIPS */}
         {searchable && (
-          <div className="border-b border-zinc-200 px-5 py-3">
+          <div className="border-b border-zinc-200 bg-zinc-50 px-5 py-3">
             <div className="relative">
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
+              <Search className="absolute left-3.5 top-2.5 h-4 w-4 text-zinc-400" />
               <input
                 type="text"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder={`Search ${title.toLowerCase()}...`}
-                className="w-full rounded-lg border border-zinc-300 bg-zinc-50 py-2 pl-9 pr-3 text-sm text-zinc-900 focus:border-red-600 focus:bg-white focus:outline-none"
+                placeholder={`Type to filter ${items.length.toLocaleString("en-US")} ${title.toLowerCase()}...`}
+                className="w-full rounded-lg border border-zinc-300 bg-white py-2 pl-10 pr-8 text-sm text-zinc-900 focus:border-red-600 focus:outline-none"
               />
+              {q && (
+                <button type="button" onClick={() => setQ("")} className="absolute right-2.5 top-2 text-zinc-400 hover:text-zinc-700">
+                  <X className="h-4 w-4" />
+                </button>
+              )}
             </div>
 
             {showAlphabet && !q.trim() && (
-              <div className="mt-3 flex flex-wrap gap-1">
+              <div className="mt-2.5 flex flex-wrap gap-1">
                 {LETTERS.map((l) => (
                   <button
                     key={l}
                     type="button"
                     onClick={() => setLetter(l)}
                     className={`rounded px-2 py-1 text-xs font-bold transition ${
-                      letter === l ? "bg-zinc-950 text-yellow-400" : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+                      letter === l ? "bg-zinc-950 text-yellow-400 shadow-sm" : "bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100"
                     }`}
                   >
                     {l}
@@ -79,9 +98,24 @@ export default function FilterModal({ isOpen, title, options, selected, onConfir
                 ))}
               </div>
             )}
+
+            {temp.length > 0 && (
+              <div className="mt-2.5 flex max-h-16 flex-wrap gap-1.5 overflow-y-auto pt-1">
+                {temp.map((sel) => (
+                  <span
+                    key={sel}
+                    onClick={() => toggle(sel)}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-semibold text-white hover:bg-red-700"
+                  >
+                    {sel} <X className="h-3 w-3" />
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
+        {/* MEHRSPALTIGE LISTE */}
         <div className="flex-1 overflow-y-auto px-5 py-3">
           {showAlphabet && (
             <p className="mb-2.5 text-xs font-semibold text-zinc-500">
@@ -91,9 +125,9 @@ export default function FilterModal({ isOpen, title, options, selected, onConfir
           )}
 
           {filtered.length === 0 ? (
-            <p className="py-8 text-center text-sm text-zinc-400">No matches found</p>
+            <p className="py-12 text-center text-sm text-zinc-400">No matches found</p>
           ) : (
-            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+            <div className={`grid gap-1.5 ${showAlphabet ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" : "grid-cols-1 sm:grid-cols-2"}`}>
               {filtered.map((item) => {
                 const active = temp.includes(item.value);
                 return (
@@ -101,13 +135,13 @@ export default function FilterModal({ isOpen, title, options, selected, onConfir
                     key={item.value}
                     type="button"
                     onClick={() => toggle(item.value)}
-                    className={`flex items-center justify-between rounded-lg border px-3 py-2 text-left text-sm font-medium transition ${
+                    className={`flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-xs sm:text-sm font-medium transition ${
                       active ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-200 bg-white text-zinc-800 hover:bg-zinc-50"
                     }`}
                   >
-                    <span className="truncate pr-2">
+                    <span className="truncate pr-1.5">
                       {item.value}
-                      {item.count !== null && <span className="ml-1.5 text-xs font-normal text-zinc-500">({item.count})</span>}
+                      {item.count !== null && <span className="ml-1 text-xs font-normal text-zinc-400">({item.count})</span>}
                     </span>
                     <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${active ? "border-red-600 bg-red-600 text-white" : "border-zinc-300"}`}>
                       {active && <Check className="h-3 w-3" />}
@@ -119,6 +153,7 @@ export default function FilterModal({ isOpen, title, options, selected, onConfir
           )}
         </div>
 
+        {/* FUSSZEILE MIT CLEAR & CONFIRM */}
         <div className="flex items-center justify-between border-t border-zinc-200 bg-zinc-50 px-5 py-3.5 rounded-b-2xl">
           <button type="button" onClick={() => setTemp([])} className="text-xs font-bold uppercase tracking-wider text-zinc-500 hover:text-red-600">
             Clear ({temp.length})
@@ -126,7 +161,7 @@ export default function FilterModal({ isOpen, title, options, selected, onConfir
           <button
             type="button"
             onClick={() => { onConfirm(temp); onClose(); }}
-            className="rounded-lg bg-zinc-950 px-5 py-2 text-sm font-bold uppercase tracking-wider text-yellow-400 transition hover:bg-zinc-800"
+            className="rounded-lg bg-zinc-950 px-6 py-2 text-sm font-bold uppercase tracking-wider text-yellow-400 transition hover:bg-zinc-800"
           >
             Confirm
           </button>
