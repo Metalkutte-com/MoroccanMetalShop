@@ -18,16 +18,16 @@ export const getWhatsAppUrl = (text = "") => {
 };
 
 export const getInstagramUrl = () =>
-  "https://" + "https://instagram.com" + "moroccanmetalshop/";
+  "https://" + "https://instagram.com" + "/" + "moroccanmetalshop" + "/";
 
-export default function Header({ search, setSearch, total, setPage }) {
+export default function Header({ search, setSearch, catalogTotal, setPage }) {
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-800 bg-zinc-950 text-white shadow-md">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center justify-between">
           <a
             href="/"
-            style={{ fontFamily: "'Freckle Face', cursive", textShadow: "0 0 12px rgba(234, 179, 8, 0.55)" }}
+            style={{ fontFamily: "var(--font-logo), cursive", textShadow: "0 0 12px rgba(234, 179, 8, 0.55)" }}
             className="text-3xl uppercase tracking-widest text-yellow-400 sm:text-4xl"
           >
             MOROCCAN METAL SHOP
@@ -52,7 +52,7 @@ export default function Header({ search, setSearch, total, setPage }) {
       </div>
 
       <div className="border-t border-zinc-900 bg-zinc-900/90 px-4 py-1.5 text-center text-[11px] font-bold uppercase tracking-widest text-zinc-300">
-        OFFICIAL LICENSED BAND MERCHANDISE <span className="mx-2 text-red-600">•</span> OVER {total > 0 ? total.toLocaleString("en-US") : "50,000+"} ITEMS
+        OFFICIAL LICENSED BAND MERCHANDISE <span className="mx-2 text-red-600">•</span> OVER {catalogTotal > 0 ? catalogTotal.toLocaleString("en-US") : "50,000+"} ITEMS
       </div>
     </header>
   );
