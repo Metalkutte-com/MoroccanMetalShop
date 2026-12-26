@@ -6,6 +6,7 @@ import Header, { WhatsAppIcon, InstagramIcon, getWhatsAppUrl, getInstagramUrl } 
 import ProductModal from "./ProductModal";
 import FilterModal from "./FilterModal";
 import Footer from "./Footer";
+import { MAIN_GENRES, SUBGENRE_OPTIONS } from "./genres";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
@@ -18,10 +19,10 @@ const CATEGORIES = [
   "Keychain", "Jewelry", "Flag", "Vinyl", "CD", "Cassette", "Collectible"
 ];
 
-const GENRES = [
-  "Heavy Metal", "Thrash Metal", "Death Metal", "Black Metal",
-  "Hard Rock / Classic Rock", "Punk / Hardcore", "Doom / Sludge", "Power / Folk Metal"
-];
+const TYPES = ["Merch & Apparel", "Music (Vinyl, CD, Cassette)"];
+const FITS = ["Unisex", "Men", "Women", "Kids"];
+const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL"];
+const MUSIC_CATS = ["Vinyl", "CD", "Cassette"];
 
 export default function CatalogPage() {
   const [products, setProducts] = useState([]);
@@ -31,6 +32,10 @@ export default function CatalogPage() {
   const [selectedBands, setSelectedBands] = useState([]);
   const [selectedCats, setSelectedCats] = useState([]);
   const [selectedGenres, setSelectedGenres] = useState([]);
+  const [selectedSubgenres, setSelectedSubgenres] = useState([]);
+  const [selectedTypes, setSelectedTypes] = useState([]);
+  const [selectedFits, setSelectedFits] = useState([]);
+  const [selectedSizes, setSelectedSizes] = useState([]);
   const [openModal, setOpenModal] = useState(null);
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(0);
@@ -56,8 +61,21 @@ export default function CatalogPage() {
     if (search.trim()) q = q.or(`artist.ilike.%${search}%,title.ilike.%${search}%`);
     if (selectedBands.length > 0) q = q.in("artist", selectedBands);
     if (selectedCats.length > 0) q = q.in("category", selectedCats);
-    if (selectedGenres.length > 0) {
-      q = q.or(selectedGenres.map((g) => `genre.ilike.%${g.split(" ")[0]}%`).join(","));
+    if (selectedGenres.length > 0) q = q.in("genre", selectedGenres);
+    if (selectedSubgenres.length > 0) q = q.in("subgenre", selectedSubgenres);
+
+    if (selectedTypes.length === 1) {
+      if (selectedTypes[0].startsWith("Music")) {
+        q = q.in("category", MUSIC_CATS);
+      } else {
+        q = q.not("category", "in", `(${MUSIC_CATS.join(",")})`);
+      }
+    }
+    if (selectedFits.length > 0) {
+      q = q.or(selectedFits.map((f) => `gender.ilike.%${f}%`).join(","));
+    }
+    if (selectedSizes.length > 0) {
+      q = q.or(selectedSizes.map((s) => `sizes.ilike.%${s}%`).join(","));
     }
 
     q.then(({ data, count }) => {
@@ -65,54 +83,56 @@ export default function CatalogPage() {
       setTotal(count || 0);
       setLoading(false);
     });
-  }, [search, selectedBands, selectedCats, selectedGenres, page]);
-  const hasActiveFilters = search || selectedBands.length > 0 || selectedCats.length > 0 || selectedGenres.length > 0;
+  }, [search, selectedBands, selectedCats, selectedGenres, selectedSubgenres, selectedTypes, selectedFits, selectedSizes, page]);
+  const hasActiveFilters = search || selectedBands.length > 0 || selectedCats.length > 0 || selectedGenres.length > 0 || selectedSubgenres.length > 0 || selectedTypes.length > 0 || selectedFits.length > 0 || selectedSizes.length > 0;
 
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <Header search={search} setSearch={setSearch} setPage={setPage} />
 
       <div className="border-b border-zinc-200 bg-zinc-50">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2.5 px-4 py-3">
           <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-500">
             <Filter className="h-4 w-4" /> Filters:
           </div>
 
-          <button
-            onClick={() => setOpenModal("bands")}
-            className={`flex items-center gap-2 rounded-lg border px-3.5 py-1.5 text-sm font-semibold transition ${
-              selectedBands.length > 0 ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"
-            }`}
-          >
+          <button onClick={() => setOpenModal("bands")} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${selectedBands.length > 0 ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"}`}>
             Bands {selectedBands.length > 0 ? `(${selectedBands.length})` : `(${bands.length})`}
             <ChevronDown className="h-4 w-4 opacity-60" />
           </button>
 
-          <button
-            onClick={() => setOpenModal("categories")}
-            className={`flex items-center gap-2 rounded-lg border px-3.5 py-1.5 text-sm font-semibold transition ${
-              selectedCats.length > 0 ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"
-            }`}
-          >
+          <button onClick={() => setOpenModal("categories")} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${selectedCats.length > 0 ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"}`}>
             Categories {selectedCats.length > 0 && `(${selectedCats.length})`}
             <ChevronDown className="h-4 w-4 opacity-60" />
           </button>
 
-          <button
-            onClick={() => setOpenModal("genres")}
-            className={`flex items-center gap-2 rounded-lg border px-3.5 py-1.5 text-sm font-semibold transition ${
-              selectedGenres.length > 0 ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"
-            }`}
-          >
+          <button onClick={() => setOpenModal("genres")} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${selectedGenres.length > 0 ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"}`}>
             Genres {selectedGenres.length > 0 && `(${selectedGenres.length})`}
             <ChevronDown className="h-4 w-4 opacity-60" />
           </button>
 
+          <button onClick={() => setOpenModal("subgenres")} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${selectedSubgenres.length > 0 ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"}`}>
+            Subgenres {selectedSubgenres.length > 0 && `(${selectedSubgenres.length})`}
+            <ChevronDown className="h-4 w-4 opacity-60" />
+          </button>
+
+          <button onClick={() => setOpenModal("types")} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${selectedTypes.length > 0 ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"}`}>
+            Type {selectedTypes.length > 0 && `(${selectedTypes.length})`}
+            <ChevronDown className="h-4 w-4 opacity-60" />
+          </button>
+
+          <button onClick={() => setOpenModal("fits")} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${selectedFits.length > 0 ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"}`}>
+            Fit {selectedFits.length > 0 && `(${selectedFits.length})`}
+            <ChevronDown className="h-4 w-4 opacity-60" />
+          </button>
+
+          <button onClick={() => setOpenModal("sizes")} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${selectedSizes.length > 0 ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"}`}>
+            Size {selectedSizes.length > 0 && `(${selectedSizes.length})`}
+            <ChevronDown className="h-4 w-4 opacity-60" />
+          </button>
+
           {hasActiveFilters && (
-            <button
-              onClick={() => { setSearch(""); setSelectedBands([]); setSelectedCats([]); setSelectedGenres([]); setPage(0); }}
-              className="text-xs font-semibold text-red-600 hover:underline"
-            >
+            <button onClick={() => { setSearch(""); setSelectedBands([]); setSelectedCats([]); setSelectedGenres([]); setSelectedSubgenres([]); setSelectedTypes([]); setSelectedFits([]); setSelectedSizes([]); setPage(0); }} className="text-xs font-semibold text-red-600 hover:underline">
               Reset all
             </button>
           )}
@@ -168,36 +188,13 @@ export default function CatalogPage() {
       <Footer />
       <ProductModal product={activeProduct} onClose={() => setActiveProduct(null)} />
 
-      <FilterModal
-        isOpen={openModal === "bands"}
-        title="Bands"
-        options={bands}
-        selected={selectedBands}
-        searchable={true}
-        showAlphabet={true}
-        onConfirm={(vals) => { setSelectedBands(vals); setPage(0); }}
-        onClose={() => setOpenModal(null)}
-      />
-
-      <FilterModal
-        isOpen={openModal === "categories"}
-        title="Categories"
-        options={CATEGORIES}
-        selected={selectedCats}
-        searchable={false}
-        onConfirm={(vals) => { setSelectedCats(vals); setPage(0); }}
-        onClose={() => setOpenModal(null)}
-      />
-
-      <FilterModal
-        isOpen={openModal === "genres"}
-        title="Genres"
-        options={GENRES}
-        selected={selectedGenres}
-        searchable={false}
-        onConfirm={(vals) => { setSelectedGenres(vals); setPage(0); }}
-        onClose={() => setOpenModal(null)}
-      />
+      <FilterModal isOpen={openModal === "bands"} title="Bands" options={bands} selected={selectedBands} searchable={true} showAlphabet={true} onConfirm={(vals) => { setSelectedBands(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
+      <FilterModal isOpen={openModal === "categories"} title="Categories" options={CATEGORIES} selected={selectedCats} searchable={false} onConfirm={(vals) => { setSelectedCats(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
+      <FilterModal isOpen={openModal === "genres"} title="Genres" options={MAIN_GENRES} selected={selectedGenres} searchable={false} onConfirm={(vals) => { setSelectedGenres(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
+      <FilterModal isOpen={openModal === "subgenres"} title="Subgenres" options={SUBGENRE_OPTIONS} selected={selectedSubgenres} searchable={true} tabs={["ALL", ...MAIN_GENRES]} onConfirm={(vals) => { setSelectedSubgenres(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
+      <FilterModal isOpen={openModal === "types"} title="Type" options={TYPES} selected={selectedTypes} searchable={false} onConfirm={(vals) => { setSelectedTypes(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
+      <FilterModal isOpen={openModal === "fits"} title="Fit" options={FITS} selected={selectedFits} searchable={false} onConfirm={(vals) => { setSelectedFits(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
+      <FilterModal isOpen={openModal === "sizes"} title="Size" options={SIZES} selected={selectedSizes} searchable={false} onConfirm={(vals) => { setSelectedSizes(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
     </div>
   );
 }
