@@ -5,7 +5,10 @@ export default function Footer() {
     <footer className="mt-16 border-t border-zinc-800 bg-zinc-950 text-zinc-400">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-3">
         <div>
-          <p style={{ fontFamily: "var(--font-misfits), cursive" }} className="text-2xl uppercase tracking-widest text-white">
+          <p
+            style={{ fontFamily: "var(--font-misfits), cursive", textShadow: "0 0 10px rgba(234, 179, 8, 0.45)" }}
+            className="text-2xl uppercase tracking-widest text-yellow-400"
+          >
             MOROCCAN METAL SHOP
           </p>
           <p className="mt-3 text-sm leading-relaxed">
