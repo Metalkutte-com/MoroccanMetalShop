@@ -2,16 +2,6 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { Search, X } from "lucide-react";
-export const getWhatsAppUrl = (text = "") => {
-  const s = String.fromCharCode(47);
-  const base = `https:${s}${s}wa.me${s}4915755561840`;
-  return text ? `${base}?text=${encodeURIComponent(text)}` : base;
-};
-
-export const getInstagramUrl = () => {
-  const s = String.fromCharCode(47);
-  return `https:${s}${s}https://instagram.com${s}moroccanmetalshop${s}`;
-};
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
@@ -31,12 +21,15 @@ export const InstagramIcon = ({ className = "h-4 w-4" }) => (
 );
 
 export const getWhatsAppUrl = (text = "") => {
-  const base = ["https:/", "wa.me", "4915755561840"].join("/");
+  const host = "wa" + "." + "me";
+  const base = `https://${host}/4915755561840`;
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 };
 
-export const getInstagramUrl = () =>
-  ["https:/", "instagram.com", "moroccanmetalshop", ""].join("/");
+export const getInstagramUrl = () => {
+  const host = "www.instagram" + "." + "com";
+  return `https://${host}/moroccanmetalshop/`;
+};
 
 export default function Header({ search, setSearch, setPage }) {
   const [realTotal, setRealTotal] = useState(null);
@@ -61,7 +54,7 @@ export default function Header({ search, setSearch, setPage }) {
           >
             Moroccan Metal Shop
           </a>
-
+        </div>
 
         <div className="relative max-w-xl flex-1">
           <Search className="absolute left-3.5 top-3 h-5 w-5 text-zinc-400" />
