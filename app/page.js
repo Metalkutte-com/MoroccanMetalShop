@@ -48,18 +48,29 @@ export default function CatalogPage() {
             <option value="">All Bands ({bands.length})</option>
             {bands.map((b) => <option key={b} value={b}>{b}</option>)}
           </select>
-          <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(0); }} className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800">
+               <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(0); }} className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800">
             <option value="">All Categories</option>
-            <option value="T-Shirts">T-Shirts</option>
-            <option value="Longsleeves">Longsleeves</option>
-            <option value="Hoodies">Hoodies &amp; Sweatshirts</option>
+            <option value="T-Shirt">T-Shirt</option>
+            <option value="Longsleeve">Longsleeve</option>
+            <option value="Hoodie">Hoodie</option>
             <option value="Zipper">Zipper</option>
-            <option value="Jackets">Jackets</option>
-            <option value="Patches & Pins">Patches &amp; Pins</option>
-            <option value="Vinyl">Vinyl / LP</option>
-            <option value="CD">CDs</option>
-            <option value="Music Cassette">Cassettes</option>
-            <option value="Accessories">Accessories</option>
+            <option value="Sweatshirt">Sweatshirt</option>
+            <option value="Jacket">Jacket</option>
+            <option value="Patch">Patch</option>
+            <option value="Backpatch">Backpatch</option>
+            <option value="Pin">Pin</option>
+            <option value="Cap">Cap</option>
+            <option value="Beanie">Beanie</option>
+            <option value="Mug">Mug</option>
+            <option value="Socks">Socks</option>
+            <option value="Bag">Bag</option>
+            <option value="Keychain">Keychain</option>
+            <option value="Jewelry">Jewelry</option>
+            <option value="Flag">Flag</option>
+            <option value="Vinyl">Vinyl</option>
+            <option value="CD">CD</option>
+            <option value="Cassette">Cassette</option>
+            <option value="Collectible">Collectible</option>
           </select>
           <select value={genre} onChange={(e) => { setGenre(e.target.value); setPage(0); }} className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800">
             <option value="">All Genres</option>
