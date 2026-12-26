@@ -1,4 +1,12 @@
+"use client";
+import { useState, useEffect } from "react";
+import { createClient } from "@supabase/supabase-js";
 import { Search, X } from "lucide-react";
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL || "",
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
+);
 
 export const WhatsAppIcon = ({ className = "h-4 w-4" }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -13,14 +21,25 @@ export const InstagramIcon = ({ className = "h-4 w-4" }) => (
 );
 
 export const getWhatsAppUrl = (text = "") => {
-  const base = "https://" + "wa.me/" + "4915755561840";
+  const base = ["https:/", "wa.me", "4915755561840"].join("/");
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 };
 
 export const getInstagramUrl = () =>
-  "https://" + "https://instagram.com" + "/" + "moroccanmetalshop" + "/";
+  ["https:/", "instagram.com", "moroccanmetalshop", ""].join("/");
 
-export default function Header({ search, setSearch, catalogTotal, setPage }) {
+export default function Header({ search, setSearch, setPage }) {
+  const [realTotal, setRealTotal] = useState(null);
+
+  useEffect(() => {
+    supabase
+      .from("public_products")
+      .select("*", { count: "exact", head: true })
+      .then(({ count }) => {
+        if (typeof count === "number") setRealTotal(count);
+      });
+  }, []);
+
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-800 bg-zinc-950 text-white shadow-md">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 md:flex-row md:items-center md:justify-between">
@@ -52,7 +71,13 @@ export default function Header({ search, setSearch, catalogTotal, setPage }) {
       </div>
 
       <div className="border-t border-zinc-900 bg-zinc-900/90 px-4 py-1.5 text-center text-[11px] font-bold uppercase tracking-widest text-zinc-300">
-        OFFICIAL LICENSED BAND MERCHANDISE <span className="mx-2 text-red-600">•</span> OVER {catalogTotal > 0 ? catalogTotal.toLocaleString("en-US") : "50,000+"} ITEMS
+        OFFICIAL LICENSED BAND MERCHANDISE
+        {realTotal !== null && (
+          <>
+            <span className="mx-2 text-red-600">•</span>
+            OVER {realTotal.toLocaleString("en-US")} ITEMS
+          </>
+        )}
       </div>
     </header>
   );
