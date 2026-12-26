@@ -6,7 +6,10 @@ import Header, { WhatsAppIcon, InstagramIcon, getWhatsAppUrl, getInstagramUrl } 
 import ProductModal from "./ProductModal";
 import Footer from "./Footer";
 
-const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL || "",
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
+);
 
 export default function CatalogPage() {
   const [products, setProducts] = useState([]);
@@ -18,37 +21,65 @@ export default function CatalogPage() {
   const [genre, setGenre] = useState("");
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(0);
+  const [catalogTotal, setCatalogTotal] = useState(0);
   const [activeProduct, setActiveProduct] = useState(null);
   const PER_PAGE = 48;
 
   useEffect(() => {
-    supabase.from("public_products").select("artist").not("artist", "is", null).neq("artist", "").limit(5000).then(({ data }) => {
-      if (data) setBands([...new Set(data.map((d) => d.artist.trim()))].sort((a, b) => a.localeCompare(b)));
-    });
+    supabase
+      .from("public_products")
+      .select("artist")
+      .not("artist", "is", null)
+      .neq("artist", "")
+      .limit(5000)
+      .then(({ data }) => {
+        if (data) {
+          setBands([...new Set(data.map((d) => d.artist.trim()))].sort((a, b) => a.localeCompare(b)));
+        }
+      });
+
+    supabase
+      .from("public_products")
+      .select("*", { count: "exact", head: true })
+      .then(({ count }) => {
+        if (count) setCatalogTotal(count);
+      });
   }, []);
 
   useEffect(() => {
     setLoading(true);
-    let q = supabase.from("public_products").select("*", { count: "exact" }).order("id", { ascending: false }).range(page * PER_PAGE, (page + 1) * PER_PAGE - 1);
+    let q = supabase
+      .from("public_products")
+      .select("*", { count: "exact" })
+      .order("id", { ascending: false })
+      .range(page * PER_PAGE, (page + 1) * PER_PAGE - 1);
+
     if (search.trim()) q = q.or(`artist.ilike.%${search}%,title.ilike.%${search}%`);
     if (band) q = q.eq("artist", band);
     if (category) q = q.eq("category", category);
     if (genre) q = q.ilike("genre", `%${genre}%`);
-    q.then(({ data, count }) => { setProducts(data || []); setTotal(count || 0); setLoading(false); });
+
+    q.then(({ data, count }) => {
+      setProducts(data || []);
+      setTotal(count || 0);
+      setLoading(false);
+    });
   }, [search, band, category, genre, page]);
 
-  return (
+    return (
     <div className="flex min-h-screen flex-col bg-white">
-      <Header search={search} setSearch={setSearch} total={total} setPage={setPage} />
+      <Header search={search} setSearch={setSearch} catalogTotal={catalogTotal} setPage={setPage} />
 
       <div className="border-b border-zinc-200 bg-zinc-50">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 px-4 py-3">
-          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-500"><Filter className="h-4 w-4" /> Filters:</div>
+          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-zinc-500">
+            <Filter className="h-4 w-4" /> Filters:
+          </div>
           <select value={band} onChange={(e) => { setBand(e.target.value); setPage(0); }} className="max-w-[220px] rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800">
             <option value="">All Bands ({bands.length})</option>
             {bands.map((b) => <option key={b} value={b}>{b}</option>)}
           </select>
-               <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(0); }} className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800">
+          <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(0); }} className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-sm font-medium text-zinc-800">
             <option value="">All Categories</option>
             <option value="T-Shirt">T-Shirt</option>
             <option value="Longsleeve">Longsleeve</option>
@@ -81,7 +112,11 @@ export default function CatalogPage() {
             <option value="Rock">Hard Rock / Classic Rock</option>
             <option value="Punk">Punk / Hardcore</option>
           </select>
-          {(search || band || category || genre) && <button onClick={() => { setSearch(""); setBand(""); setCategory(""); setGenre(""); setPage(0); }} className="text-xs font-semibold text-red-600 hover:underline">Reset filters</button>}
+          {(search || band || category || genre) && (
+            <button onClick={() => { setSearch(""); setBand(""); setCategory(""); setGenre(""); setPage(0); }} className="text-xs font-semibold text-red-600 hover:underline">
+              Reset filters
+            </button>
+          )}
         </div>
       </div>
 
