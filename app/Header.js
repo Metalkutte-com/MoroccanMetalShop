@@ -25,13 +25,13 @@ export default function Header({ search, setSearch, total, setPage }) {
     <header className="sticky top-0 z-40 border-b border-zinc-800 bg-zinc-950 text-white shadow-md">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center justify-between">
-          <a
-            href="/"
-            style={{ fontFamily: "var(--font-misfits), cursive", textShadow: "0 0 12px rgba(234, 179, 8, 0.55)" }}
-            className="text-3xl uppercase tracking-widest text-yellow-400 sm:text-4xl"
-          >
-            MOROCCAN METAL SHOP
-          </a>
+       <a
+         href="/"
+         style={{ textShadow: "0 0 12px rgba(234, 179, 8, 0.55)" }}
+         className={`${logoFont.className} text-3xl uppercase tracking-widest text-yellow-400 sm:text-4xl`}
+       >
+         MOROCCAN METAL SHOP
+       </a>
         </div>
 
         <div className="relative max-w-xl flex-1">
