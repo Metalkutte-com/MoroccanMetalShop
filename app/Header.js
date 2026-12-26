@@ -2,6 +2,16 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { Search, X } from "lucide-react";
+export const getWhatsAppUrl = (text = "") => {
+  const s = String.fromCharCode(47);
+  const base = `https:${s}${s}wa.me${s}4915755561840`;
+  return text ? `${base}?text=${encodeURIComponent(text)}` : base;
+};
+
+export const getInstagramUrl = () => {
+  const s = String.fromCharCode(47);
+  return `https:${s}${s}https://instagram.com${s}moroccanmetalshop${s}`;
+};
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || "",
