@@ -17,7 +17,7 @@ export const getWhatsAppUrl = (text = "") => {
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 };
 
-export const getInstagramUrl = () => process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://instagram.com";
+export const getInstagramUrl = () => "https://" + "www.instagram.com" + "/" + "moroccanmetalshop" + "/";
 
 export default function Header({ search, setSearch, total, setPage }) {
   return (
