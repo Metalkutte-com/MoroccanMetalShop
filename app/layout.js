@@ -1,8 +1,8 @@
 import "./globals.css";
-import { Freckle_Face, Inter } from "next/font/google";
+import { Pirata_One, Inter } from "next/font/google";
 
 const inter = Inter({ subsets: ["latin"] });
-const boneFont = Freckle_Face({ weight: "400", subsets: ["latin"], variable: "--font-logo" });
+const metalFont = Pirata_One({ weight: "400", subsets: ["latin"], variable: "--font-logo" });
 
 export const metadata = {
   title: "MOROCCAN METAL SHOP | Official Band Merchandise",
@@ -11,7 +11,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={boneFont.variable}>
+    <html lang="en" className={metalFont.variable}>
       <body className={`${inter.className} bg-white text-zinc-900 antialiased`}>{children}</body>
     </html>
   );
