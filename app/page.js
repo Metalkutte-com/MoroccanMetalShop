@@ -100,8 +100,8 @@ export default function CatalogPage() {
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-zinc-500">Price on request</span>
                       <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                        <a href={WA_BASE + encodeURIComponent(`Hi Moroccan Metal Shop, I'm interested in: ${p.artist} - ${p.title}`)} target="_blank" rel="noreferrer" className="rounded-full bg-emerald-50 p-1.5 text-emerald-600 transition hover:bg-emerald-600 hover:text-white"><WhatsAppIcon className="h-3.5 w-3.5" /></a>
-                        <a href={IG_URL} target="_blank" rel="noreferrer" className="rounded-full bg-pink-50 p-1.5 text-pink-600 transition hover:bg-pink-600 hover:text-white"><InstagramIcon className="h-3.5 w-3.5" /></a>
+                        <a href={getWhatsAppUrl(`Hi Moroccan Metal Shop, I'm interested in: ${p.artist} - ${p.title}`)} target="_blank" rel="noreferrer" className="rounded-full bg-emerald-50 p-1.5 text-emerald-600 transition hover:bg-emerald-600 hover:text-white"><WhatsAppIcon className="h-3.5 w-3.5" /></a>
+                        <a href={getInstagramUrl()} target="_blank" rel="noreferrer" className="rounded-full bg-pink-50 p-1.5 text-pink-600 transition hover:bg-pink-600 hover:text-white"><InstagramIcon className="h-3.5 w-3.5" /></a>
                       </div>
                     </div>
                   )}
