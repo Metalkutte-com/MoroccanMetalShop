@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { Filter, ChevronLeft, ChevronRight } from "lucide-react";
-import Header, { WhatsAppIcon, InstagramIcon } from "./Header";
+import Header, { WhatsAppIcon, InstagramIcon, getWhatsAppUrl, getInstagramUrl } from "./Header";
 import ProductModal from "./ProductModal";
 import Footer from "./Footer";
 
