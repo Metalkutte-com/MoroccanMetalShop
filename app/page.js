@@ -7,8 +7,6 @@ import ProductModal from "./ProductModal";
 import Footer from "./Footer";
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
-const WA_BASE = "https://wa.me" + "4915755561840?text=";
-const IG_URL = "https://instagram.com" + "moroccanmetalshop/";
 
 export default function CatalogPage() {
   const [products, setProducts] = useState([]);
