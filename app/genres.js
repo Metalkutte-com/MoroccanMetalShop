@@ -4,7 +4,8 @@ export const GENRE_TREE = {
     "Raw Black Metal", "Post-Black Metal / Blackgaze", "Blackened Death Metal",
     "Black / Thrash Metal", "Black / Speed Metal", "Pagan / Folk Black Metal",
     "Depressive / Suicidal Black Metal", "Industrial / Avant-Garde Black Metal",
-    "Black / Doom Metal", "Norwegian / Swedish Black Metal"
+    "Black / Doom Metal", "Norwegian / Swedish Black Metal",
+    "Black 'n' Roll", "War Metal / Bestial Black Metal"
   ],
   "Death Metal & Grindcore": [
     "Old School Death Metal", "Melodic Death Metal", "Technical Death Metal",
@@ -19,7 +20,7 @@ export const GENRE_TREE = {
   "Heavy, Power & Symphonic Metal": [
     "Heavy Metal", "NWOBHM", "Power Metal", "Melodic Power Metal",
     "Symphonic Metal", "Epic Heavy / Power Metal", "Progressive Power Metal",
-    "Pirate / Fantasy Metal"
+    "Pirate / Fantasy Metal", "Oriental Metal"
   ],
   "Doom, Stoner & Sludge": [
     "Doom Metal", "Traditional / Epic Doom Metal", "Funeral Doom Metal",
@@ -39,16 +40,17 @@ export const GENRE_TREE = {
     "Shoegaze / Heavy Shoegaze", "Post-Hardcore"
   ],
   "Pagan, Folk & Viking Metal": [
-    "Viking Metal", "Pagan Metal", "Folk Metal", "Medieval Folk / Dark Folk", "Neofolk"
+    "Viking Metal", "Pagan Metal", "Folk Metal", "Celtic Metal",
+    "Medieval Folk / Dark Folk", "Neofolk"
   ],
   "Hardcore & Punk": [
-    "Hardcore", "Punk Rock", "Crust Punk / D-Beat", "Beatdown Hardcore",
-    "Horror Punk / Psychobilly", "Post-Punk", "Pop Punk / Skate Punk"
+    "Hardcore", "Punk Rock", "Crust Punk / D-Beat", "Metalpunk / Blackened Crust",
+    "Beatdown Hardcore", "Horror Punk / Psychobilly", "Post-Punk", "Pop Punk / Skate Punk"
   ],
   "Gothic, Industrial & Dark Ambient": [
     "Gothic Metal", "Gothic Rock / Deathrock", "Industrial Metal",
-    "Darkwave / Coldwave / EBM", "Dungeon Synth", "Dark Ambient / Neoclassical",
-    "Synthwave / Dark Synth"
+    "Neue Deutsche Härte (NDH)", "Darkwave / Coldwave / EBM",
+    "Dungeon Synth", "Dark Ambient / Neoclassical", "Synthwave / Dark Synth"
   ],
   "Rock, Hard Rock & Classic Rock": [
     "Hard Rock", "Classic Rock", "Glam Rock / Sleaze Rock", "AOR / Melodic Rock",
