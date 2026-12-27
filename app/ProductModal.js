@@ -17,8 +17,8 @@ export default function ProductModal({ product, onClose }) {
     setPos({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
   };
 
-  const idLabel = product.product_code ? ` [${product.product_code}]` : "";
-  const waUrl = getWhatsAppUrl(`Hi Moroccan Metal Shop, I'm interested in${idLabel}: ${product.artist} - ${product.title}`);
+  const waText = `Hi Moroccan Metal Shop, I'm interested in: ${product.artist} - ${product.title}${product.product_code ? ` (${product.product_code})` : ""}`;
+  const waUrl = getWhatsAppUrl(waText);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onClick={onClose}>
@@ -40,11 +40,6 @@ export default function ProductModal({ product, onClose }) {
           </div>
 
           <div>
-            {product.product_code && (
-              <span className="mb-1.5 inline-block rounded bg-zinc-100 px-2 py-0.5 font-mono text-xs font-bold text-zinc-700">
-                ID: {product.product_code}
-              </span>
-            )}
             <p className="text-2xl font-black uppercase tracking-wide text-red-600 sm:text-3xl">{product.artist}</p>
             <h2 className="mt-1 text-xl font-bold text-zinc-900">{product.title}</h2>
 
@@ -72,7 +67,6 @@ export default function ProductModal({ product, onClose }) {
             )}
 
             <div className="mt-5 space-y-2 border-y border-zinc-200 py-4 text-sm">
-              {product.product_code && <div className="flex justify-between"><span className="text-zinc-500">Product ID:</span><span className="font-mono font-bold">{product.product_code}</span></div>}
               {product.category && <div className="flex justify-between"><span className="text-zinc-500">Category:</span><span className="font-bold">{product.category}</span></div>}
               {product.gender && <div className="flex justify-between"><span className="text-zinc-500">Fit:</span><span className="font-bold">{product.gender}</span></div>}
               {product.genre && <div className="flex justify-between"><span className="text-zinc-500">Genre:</span><span className="font-bold">{product.genre}</span></div>}
