@@ -10,13 +10,15 @@ export default function ProductModal({ product, onClose }) {
 
   if (!product) return null;
   const images = [product.image_1, product.image_2, product.image_3, product.image_4].filter((u) => u && u.startsWith("http"));
+  const sizeList = product.sizes ? String(product.sizes).split(",").map((s) => s.trim()).filter(Boolean) : [];
 
   const handleMove = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
     setPos({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
   };
 
-  const waUrl = getWhatsAppUrl(`Hi Moroccan Metal Shop, I would like to ask for the price of: ${product.artist} - ${product.title}`);
+  const idLabel = product.product_code ? ` [${product.product_code}]` : "";
+  const waUrl = getWhatsAppUrl(`Hi Moroccan Metal Shop, I'm interested in${idLabel}: ${product.artist} - ${product.title}`);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onClick={onClose}>
@@ -38,6 +40,11 @@ export default function ProductModal({ product, onClose }) {
           </div>
 
           <div>
+            {product.product_code && (
+              <span className="mb-1.5 inline-block rounded bg-zinc-100 px-2 py-0.5 font-mono text-xs font-bold text-zinc-700">
+                ID: {product.product_code}
+              </span>
+            )}
             <p className="text-2xl font-black uppercase tracking-wide text-red-600 sm:text-3xl">{product.artist}</p>
             <h2 className="mt-1 text-xl font-bold text-zinc-900">{product.title}</h2>
 
@@ -53,11 +60,24 @@ export default function ProductModal({ product, onClose }) {
               </div>
             )}
 
-            <div className="mt-6 space-y-2 border-y border-zinc-200 py-4 text-sm">
+            {sizeList.length > 0 && (
+              <div className="mt-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">Available Sizes</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {sizeList.map((sz) => (
+                    <span key={sz} className="rounded-md border border-zinc-300 bg-zinc-50 px-2.5 py-1 text-xs font-bold text-zinc-800">{sz}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-5 space-y-2 border-y border-zinc-200 py-4 text-sm">
+              {product.product_code && <div className="flex justify-between"><span className="text-zinc-500">Product ID:</span><span className="font-mono font-bold">{product.product_code}</span></div>}
               {product.category && <div className="flex justify-between"><span className="text-zinc-500">Category:</span><span className="font-bold">{product.category}</span></div>}
+              {product.gender && <div className="flex justify-between"><span className="text-zinc-500">Fit:</span><span className="font-bold">{product.gender}</span></div>}
               {product.genre && <div className="flex justify-between"><span className="text-zinc-500">Genre:</span><span className="font-bold">{product.genre}</span></div>}
+              {product.subgenre && <div className="flex justify-between"><span className="text-zinc-500">Subgenre:</span><span className="font-bold">{product.subgenre}</span></div>}
               {product.color && <div className="flex justify-between"><span className="text-zinc-500">Color:</span><span className="font-bold">{product.color}</span></div>}
-              {product.sizes && <div className="flex justify-between"><span className="text-zinc-500">Sizes:</span><span className="font-bold">{product.sizes}</span></div>}
             </div>
             {product.description && <div className="mt-4"><p className="text-xs font-bold uppercase text-zinc-400">Description</p><p className="mt-1 whitespace-pre-line text-sm text-zinc-700">{product.description}</p></div>}
           </div>
