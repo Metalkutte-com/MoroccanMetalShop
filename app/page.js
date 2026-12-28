@@ -38,34 +38,21 @@ export default function CatalogPage() {
   const [total, setTotal] = useState(0);
   const [activeProduct, setActiveProduct] = useState(null);
 
-  const [waQuickProduct, setWaQuickProduct] = useState(null);
-  const [waQuickSize, setWaQuickSize] = useState("");
-  const [waQuickQty, setWaQuickQty] = useState(1);
+  const [waQuick, setWaQuick] = useState(null);
+  const [waSize, setWaSize] = useState("");
+  const [waQty, setWaQty] = useState(1);
 
   const PER_PAGE = 48;
 
   useEffect(() => {
     supabase.rpc("get_band_counts").then(({ data }) => {
-      if (data) {
-        setBands(
-          data.map((d) => ({
-            value: d.artist,
-            count: d.item_count,
-            tier: d.band_tier || "UNDERGROUND"
-          }))
-        );
-      }
+      if (data) setBands(data.map((d) => ({ value: d.artist, count: d.item_count, tier: d.band_tier || "UNDERGROUND" })));
     });
   }, []);
 
   useEffect(() => {
     setLoading(true);
-    let q = supabase
-      .from("public_products")
-      .select("*", { count: "exact" })
-      .order("id", { ascending: false })
-      .range(page * PER_PAGE, (page + 1) * PER_PAGE - 1);
-
+    let q = supabase.from("public_products").select("*", { count: "exact" }).order("id", { ascending: false }).range(page * PER_PAGE, (page + 1) * PER_PAGE - 1);
     if (search.trim()) q = q.or(`artist.ilike.%${search}%,title.ilike.%${search}%`);
     if (selectedBands.length > 0) q = q.in("artist", selectedBands);
     if (selectedCats.length > 0) q = q.in("category", selectedCats);
@@ -73,24 +60,18 @@ export default function CatalogPage() {
     if (selectedGenres.length > 0) q = q.in("genre", selectedGenres);
     if (selectedSubgenres.length > 0) q = q.in("subgenre", selectedSubgenres);
     if (selectedFits.length > 0) q = q.in("gender", selectedFits);
-    if (selectedSizes.length > 0) {
-      q = q.or(selectedSizes.map((s) => `sizes.ilike.%${s}%`).join(","));
-    }
-
-    q.then(({ data, count }) => {
-      setProducts(data || []);
-      setTotal(count || 0);
-      setLoading(false);
-    });
+    if (selectedSizes.length > 0) q = q.or(selectedSizes.map((s) => `sizes.ilike.%${s}%`).join(","));
+    q.then(({ data, count }) => { setProducts(data || []); setTotal(count || 0); setLoading(false); });
   }, [search, selectedBands, selectedCats, selectedSubcats, selectedGenres, selectedSubgenres, selectedFits, selectedSizes, page]);
 
-  const openQuickWhatsApp = (e, prod) => {
+  const openQuickWa = (e, prod) => {
     e.stopPropagation();
     const list = prod.sizes ? String(prod.sizes).split(",").map((s) => s.trim()).filter(Boolean) : [];
-    setWaQuickProduct(prod);
-    setWaQuickSize(list[0] || "");
-    setWaQuickQty(1);
+    setWaQuick(prod);
+    setWaSize(list[0] || "");
+    setWaQty(1);
   };
+
   const hasActiveFilters = search || selectedBands.length > 0 || selectedCats.length > 0 || selectedSubcats.length > 0 || selectedGenres.length > 0 || selectedSubgenres.length > 0 || selectedFits.length > 0 || selectedSizes.length > 0;
 
   return (
@@ -98,46 +79,30 @@ export default function CatalogPage() {
       <Header search={search} setSearch={setSearch} setPage={setPage} />
 
       <div className="sticky top-0 z-30 border-b border-zinc-200 bg-zinc-50/95 shadow-sm backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2.5 px-4 py-3">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-2.5">
           <button onClick={() => setOpenModal("bands")} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${selectedBands.length > 0 ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"}`}>
-            Bands {selectedBands.length > 0 ? `(${selectedBands.length})` : `(${bands.length})`}
-            <ChevronDown className="h-4 w-4 opacity-60" />
+            Bands {selectedBands.length > 0 ? `(${selectedBands.length})` : `(${bands.length})`} <ChevronDown className="h-4 w-4 opacity-60" />
           </button>
-
           <button onClick={() => setOpenModal("categories")} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${selectedCats.length > 0 ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"}`}>
-            Categories {selectedCats.length > 0 && `(${selectedCats.length})`}
-            <ChevronDown className="h-4 w-4 opacity-60" />
+            Categories {selectedCats.length > 0 && `(${selectedCats.length})`} <ChevronDown className="h-4 w-4 opacity-60" />
           </button>
-
           <button onClick={() => setOpenModal("subcategories")} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${selectedSubcats.length > 0 ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"}`}>
-            Subcategories {selectedSubcats.length > 0 && `(${selectedSubcats.length})`}
-            <ChevronDown className="h-4 w-4 opacity-60" />
+            Subcategories {selectedSubcats.length > 0 && `(${selectedSubcats.length})`} <ChevronDown className="h-4 w-4 opacity-60" />
           </button>
-
           <button onClick={() => setOpenModal("genres")} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${selectedGenres.length > 0 ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"}`}>
-            Genres {selectedGenres.length > 0 && `(${selectedGenres.length})`}
-            <ChevronDown className="h-4 w-4 opacity-60" />
+            Genres {selectedGenres.length > 0 && `(${selectedGenres.length})`} <ChevronDown className="h-4 w-4 opacity-60" />
           </button>
-
           <button onClick={() => setOpenModal("subgenres")} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${selectedSubgenres.length > 0 ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"}`}>
-            Subgenres {selectedSubgenres.length > 0 && `(${selectedSubgenres.length})`}
-            <ChevronDown className="h-4 w-4 opacity-60" />
+            Subgenres {selectedSubgenres.length > 0 && `(${selectedSubgenres.length})`} <ChevronDown className="h-4 w-4 opacity-60" />
           </button>
-
           <button onClick={() => setOpenModal("fits")} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${selectedFits.length > 0 ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"}`}>
-            Fit {selectedFits.length > 0 && `(${selectedFits.length})`}
-            <ChevronDown className="h-4 w-4 opacity-60" />
+            Fit {selectedFits.length > 0 && `(${selectedFits.length})`} <ChevronDown className="h-4 w-4 opacity-60" />
           </button>
-
           <button onClick={() => setOpenModal("sizes")} className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-semibold transition ${selectedSizes.length > 0 ? "border-red-600 bg-red-50 text-red-700" : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"}`}>
-            Size {selectedSizes.length > 0 && `(${selectedSizes.length})`}
-            <ChevronDown className="h-4 w-4 opacity-60" />
+            Size {selectedSizes.length > 0 && `(${selectedSizes.length})`} <ChevronDown className="h-4 w-4 opacity-60" />
           </button>
-
           {hasActiveFilters && (
-            <button onClick={() => { setSearch(""); setSelectedBands([]); setSelectedCats([]); setSelectedSubcats([]); setSelectedGenres([]); setSelectedSubgenres([]); setSelectedFits([]); setSelectedSizes([]); setPage(0); }} className="text-xs font-semibold text-red-600 hover:underline">
-              Reset all
-            </button>
+            <button onClick={() => { setSearch(""); setSelectedBands([]); setSelectedCats([]); setSelectedSubcats([]); setSelectedGenres([]); setSelectedSubgenres([]); setSelectedFits([]); setSelectedSizes([]); setPage(0); }} className="text-xs font-semibold text-red-600 hover:underline">Reset all</button>
           )}
         </div>
       </div>
@@ -157,11 +122,21 @@ export default function CatalogPage() {
                     <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-white">
                       {p.image_1 ? <img referrerPolicy="no-referrer" src={p.image_1} alt={p.title} loading="lazy" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" /> : <div className="flex h-full w-full items-center justify-center bg-zinc-50 text-xs text-zinc-400">No Image</div>}
                       {(p.subcategory || p.category) && <span className="absolute left-2 top-2 rounded bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold uppercase text-white">{p.subcategory || p.category}</span>}
-                      <button
-                        onClick={(e) => { e.stopPropagation(); addItem(p); }}
-                        title="Add to Wishlist"
-                        className={`absolute right-2 top-2 rounded-full border p-1.5 shadow-sm transition ${inWish ? "border-red-600 bg-red-600 text-white" : "border-zinc-200 bg-white/90 text-zinc-600 hover:border-red-500 hover:text-red-600"}`}
-                      >
+                      <button onClick={(e) => { e.stopPropagation(); addItem(p); }} title="Add to Wishlist" className={`absolute right-2 top-2 rounded-full border p-1.5 shadow-sm transition ${inWish ? "border-red-600 bg-red-600 text-white" : "border-zinc-200 bg-white/90 text-zinc-600 hover:border-red-500 hover:text-red-600"}`}>
+                        <Heart className={`h-3.5 w-3.5 ${inWish ? "fill-white" : ""}`} />
+                      </button>
+                    </div>
+                    <div className="mt-3">
+                      <p className="truncate text-base font-black uppercase tracking-wide text-red-600 sm:text-lg">{p.artist || "Official Merch"}</p>
+            {products.map((p) => {
+              const inWish = wishItems.some((w) => w.id === p.id);
+              return (
+                <div key={p.id} onClick={() => setActiveProduct(p)} className="group flex cursor-pointer flex-col justify-between rounded-xl border border-zinc-200/90 bg-white p-3.5 transition-all hover:-translate-y-1 hover:border-zinc-400 hover:shadow-lg">
+                  <div>
+                    <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-white">
+                      {p.image_1 ? <img referrerPolicy="no-referrer" src={p.image_1} alt={p.title} loading="lazy" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" /> : <div className="flex h-full w-full items-center justify-center bg-zinc-50 text-xs text-zinc-400">No Image</div>}
+                      {(p.subcategory || p.category) && <span className="absolute left-2 top-2 rounded bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold uppercase text-white">{p.subcategory || p.category}</span>}
+                      <button onClick={(e) => { e.stopPropagation(); addItem(p); }} title="Add to Wishlist" className={`absolute right-2 top-2 rounded-full border p-1.5 shadow-sm transition ${inWish ? "border-red-600 bg-red-600 text-white" : "border-zinc-200 bg-white/90 text-zinc-600 hover:border-red-500 hover:text-red-600"}`}>
                         <Heart className={`h-3.5 w-3.5 ${inWish ? "fill-white" : ""}`} />
                       </button>
                     </div>
@@ -174,14 +149,14 @@ export default function CatalogPage() {
                     {p.price ? (
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-base font-black text-zinc-950">{Number(p.price).toFixed(2)} €</span>
-                        <button onClick={(e) => openQuickWhatsApp(e, p)} title="Order via WhatsApp" className="rounded-full bg-emerald-50 p-1.5 text-emerald-600 transition hover:bg-emerald-600 hover:text-white"><WhatsAppIcon className="h-3.5 w-3.5" /></button>
+                        <button onClick={(e) => openQuickWa(e, p)} title="Order via WhatsApp" className="rounded-full bg-emerald-50 p-1.5 text-emerald-600 transition hover:bg-emerald-600 hover:text-white"><WhatsAppIcon className="h-3.5 w-3.5" /></button>
                       </div>
                     ) : (
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-zinc-500">Price on request</span>
                         <div className="flex items-center gap-1.5">
-                          <button onClick={(e) => openQuickWhatsApp(e, p)} title="Order via WhatsApp" className="rounded-full bg-emerald-50 p-1.5 text-emerald-600 transition hover:bg-emerald-600 hover:text-white"><WhatsAppIcon className="h-3.5 w-3.5" /></button>
-                          <a href={getInstagramUrl()} onClick={(e) => e.stopPropagation()} target="_blank" rel="noreferrer" className="rounded-full bg-pink-50 p-1.5 text-pink-600 transition hover:bg-pink-600 hover:text-white"><InstagramIcon className="h-3.5 w-3.5" /></a>
+                          <button onClick={(e) => openQuickWa(e, p)} title="Order via WhatsApp" className="rounded-full bg-emerald-50 p-1.5 text-emerald-600 transition hover:bg-emerald-600 hover:text-white"><WhatsAppIcon className="h-3.5 w-3.5" /></button>
+                          <a href={getInstagramUrl()} onClick={(e) => e.stopPropagation()} target="_blank" rel="noopener noreferrer" className="rounded-full bg-pink-50 p-1.5 text-pink-600 transition hover:bg-pink-600 hover:text-white"><InstagramIcon className="h-3.5 w-3.5" /></a>
                         </div>
                       </div>
                     )}
@@ -204,69 +179,34 @@ export default function CatalogPage() {
       <Footer />
       <ProductModal product={activeProduct} onClose={() => setActiveProduct(null)} />
 
-      {waQuickProduct && (() => {
-        const qSizes = waQuickProduct.sizes ? String(waQuickProduct.sizes).split(",").map((s) => s.trim()).filter(Boolean) : [];
-        const sLine = waQuickSize ? ` - Size: ${waQuickSize}` : "";
-        const idLine = waQuickProduct.product_code ? ` (${waQuickProduct.product_code})` : "";
-        const msg = `Hi Moroccan Metal Shop, I'm interested in:\n${waQuickQty}x ${waQuickProduct.artist} - ${waQuickProduct.title}${sLine}${idLine}`;
-
+      {waQuick && (() => {
+        const qSizes = waQuick.sizes ? String(waQuick.sizes).split(",").map((s) => s.trim()).filter(Boolean) : [];
+        const msg = `Hi Moroccan Metal Shop, I'm interested in:\n${waQty}x ${waQuick.artist} - ${waQuick.title}${waSize ? ` - Size: ${waSize}` : ""}${waQuick.product_code ? ` (${waQuick.product_code})` : ""}`;
         return (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onClick={() => setWaQuickProduct(null)}>
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onClick={() => setWaQuick(null)}>
             <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-              <button onClick={() => setWaQuickProduct(null)} className="absolute right-4 top-4 rounded-full bg-zinc-100 p-1.5 text-zinc-600 hover:bg-zinc-200">
-                <X className="h-4 w-4" />
-              </button>
-
-              <p className="text-xs font-black uppercase tracking-wide text-red-600">{waQuickProduct.artist}</p>
-              <h3 className="mt-0.5 text-base font-bold text-zinc-900">{waQuickProduct.title}</h3>
-
+              <button onClick={() => setWaQuick(null)} className="absolute right-4 top-4 rounded-full bg-zinc-100 p-1.5 text-zinc-600"><X className="h-4 w-4" /></button>
+              <p className="text-lg font-black uppercase text-red-600">{waQuick.artist}</p>
+              <p className="text-sm font-bold text-zinc-900">{waQuick.title}</p>
               {qSizes.length > 0 && (
                 <div className="mt-4">
-                  <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">Available Size</p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
+                  <p className="text-xs font-bold uppercase text-zinc-500">Available Size</p>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {qSizes.map((sz) => (
-                      <button
-                        key={sz}
-                        onClick={() => setWaQuickSize(sz)}
-                        className={`rounded-md border px-3 py-1 text-xs font-bold transition ${
-                          waQuickSize === sz
-                            ? "border-red-600 bg-red-600 text-white"
-                            : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-400"
-                        }`}
-                      >
-                        {sz}
-                      </button>
+                      <button key={sz} onClick={() => setWaSize(sz)} className={`rounded-md border px-3 py-1 text-xs font-bold ${waSize === sz ? "border-red-600 bg-red-600 text-white" : "border-zinc-300 bg-white text-zinc-800"}`}>{sz}</button>
                     ))}
                   </div>
                 </div>
               )}
-
               <div className="mt-4">
-                <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">Quantity</p>
-                <div className="mt-1.5 inline-flex items-center rounded-lg border border-zinc-300 bg-white">
-                  <button
-                    onClick={() => setWaQuickQty((q) => Math.max(1, q - 1))}
-                    className="px-3.5 py-1.5 text-sm font-bold text-zinc-700 hover:bg-zinc-100"
-                  >
-                    −
-                  </button>
-                  <span className="px-4 text-sm font-black text-zinc-900">{waQuickQty}</span>
-                  <button
-                    onClick={() => setWaQuickQty((q) => q + 1)}
-                    className="px-3.5 py-1.5 text-sm font-bold text-zinc-700 hover:bg-zinc-100"
-                  >
-                    +
-                  </button>
+                <p className="text-xs font-bold uppercase text-zinc-500">Quantity</p>
+                <div className="mt-1.5 inline-flex items-center rounded-lg border border-zinc-300">
+                  <button onClick={() => setWaQty((q) => Math.max(1, q - 1))} className="px-3.5 py-1 text-sm font-bold">−</button>
+                  <span className="px-4 text-sm font-black">{waQty}</span>
+                  <button onClick={() => setWaQty((q) => q + 1)} className="px-3.5 py-1 text-sm font-bold">+</button>
                 </div>
               </div>
-
-              <a
-                href={getWhatsAppUrl(msg)}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => setWaQuickProduct(null)}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
-              >
+              <a href={getWhatsAppUrl(msg)} target="_blank" rel="noopener noreferrer" onClick={() => setWaQuick(null)} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-700">
                 <WhatsAppIcon /> Send via WhatsApp
               </a>
             </div>
