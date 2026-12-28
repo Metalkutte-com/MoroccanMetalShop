@@ -1,9 +1,9 @@
 import "./globals.css";
-import { Pirata_One } from "next/font/google";
+import { New_Rocker } from "next/font/google";
 import { WishlistProvider } from "./WishlistContext";
 import WishlistDrawer from "./WishlistDrawer";
 
-const pirataOne = Pirata_One({ weight: "400", subsets: ["latin"] });
+const newRocker = New_Rocker({ weight: "400", subsets: ["latin"] });
 
 export const metadata = {
   title: "Moroccan Metal Shop | Official Metal & Rock Merch",
@@ -13,11 +13,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className="bg-white text-zinc-900 antialiased">
+      <body className="bg-white text-zinc-900 antialiased" style={{ "--font-metal": newRocker.style.fontFamily }}>
         <WishlistProvider>
-          <div style={{ "--font-pirata": pirataOne.style.fontFamily }}>
-            {children}
-          </div>
+          {children}
           <WishlistDrawer />
         </WishlistProvider>
       </body>
