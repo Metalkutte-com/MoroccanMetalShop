@@ -1,18 +1,21 @@
 import "./globals.css";
-import { Pirata_One, Inter } from "next/font/google";
-
-const inter = Inter({ subsets: ["latin"] });
-const metalFont = Pirata_One({ weight: "400", subsets: ["latin"], variable: "--font-logo" });
+import { WishlistProvider } from "./WishlistContext";
+import WishlistDrawer from "./WishlistDrawer";
 
 export const metadata = {
-  title: "MOROCCAN METAL SHOP | Official Band Merchandise",
-  description: "Official Licensed Rock & Metal Band Merchandise.",
+  title: "Moroccan Metal Shop | Official Metal & Rock Merch",
+  description: "Official Band T-Shirts, Hoodies, Patches, Vinyl & CDs in Morocco."
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={metalFont.variable}>
-      <body className={`${inter.className} bg-white text-zinc-900 antialiased`}>{children}</body>
+    <html lang="en">
+      <body className="bg-white text-zinc-900 antialiased">
+        <WishlistProvider>
+          {children}
+          <WishlistDrawer />
+        </WishlistProvider>
+      </body>
     </html>
   );
 }
