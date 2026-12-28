@@ -128,13 +128,19 @@ export default function CatalogPage() {
                   <div>
                     <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-white">
                       {p.image_1 ? <img referrerPolicy="no-referrer" src={p.image_1} alt={p.title} loading="lazy" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" /> : <div className="flex h-full w-full items-center justify-center bg-zinc-50 text-xs text-zinc-400">No Image</div>}
-                      {(p.subcategory || p.category) && <span className="absolute left-2 top-2 rounded bg-zinc-950 px-2 py-0.5 text-[10px] font-bold uppercase text-yellow-400">{p.subcategory || p.category}</span>}
+                      {(p.subcategory || p.category) && (
+                      <span className="absolute left-2 top-2 rounded bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                        {p.subcategory || p.category}
+                      </span>
+                    )}
                       <button onClick={(e) => { e.stopPropagation(); addItem(p); }} title="Add to Wishlist" className={`absolute right-2 top-2 rounded-full border p-1.5 shadow-sm transition ${inWish ? "border-zinc-950 bg-zinc-950 text-yellow-400" : "border-zinc-300 bg-white/95 text-zinc-950 hover:border-zinc-950"}`}>
                         <Heart className={`h-3.5 w-3.5 ${inWish ? "fill-yellow-400 text-yellow-400" : "fill-zinc-950 text-zinc-950"}`} />
                       </button>
                     </div>
                     <div className="mt-3">
-                      <p className="truncate text-base font-black uppercase tracking-wide text-zinc-950 sm:text-lg">{p.artist || "Official Merch"}</p>
+                    <p className="truncate text-base font-black uppercase tracking-wide text-red-600 sm:text-lg">
+                      {p.artist || "Official Merch"}
+                    </p>
                       <h2 className="mt-0.5 line-clamp-2 text-sm font-medium text-zinc-700">{p.title}</h2>
                     </div>
                   </div>
