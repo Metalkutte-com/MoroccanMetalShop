@@ -5,7 +5,7 @@ import { WhatsAppIcon, InstagramIcon, getWhatsAppUrl, getInstagramUrl } from "./
 import { useWishlist } from "./WishlistContext";
 
 export default function ProductModal({ product, onClose }) {
-  const { addItem, setDrawerOpen } = useWishlist();
+  const { addItem } = useWishlist();
   const [imgIdx, setImgIdx] = useState(0);
   const [zoomed, setZoomed] = useState(false);
   const [pos, setPos] = useState({ x: 50, y: 50 });
@@ -40,7 +40,7 @@ export default function ProductModal({ product, onClose }) {
   const idText = product.product_code ? ` (${product.product_code})` : "";
   const orderMsg = `Hi Moroccan Metal Shop, I'm interested in:\n${quantity}x ${product.artist} - ${product.title}${sizeText}${idText}`;
 
-  const handleCopyInstagram = async () => {
+  const handleCopyMessage = async () => {
     try {
       await navigator.clipboard.writeText(orderMsg);
       setCopiedMsg(true);
@@ -70,66 +70,104 @@ export default function ProductModal({ product, onClose }) {
             )}
           </div>
 
-          <div>
-            <p className="text-2xl font-black uppercase tracking-wide text-red-600 sm:text-3xl">{product.artist}</p>
-            <h2 className="mt-1 text-xl font-bold text-zinc-900">{product.title}</h2>
-            {product.price && <p className="mt-2 text-2xl font-black text-zinc-950">{Number(product.price).toFixed(2)} €</p>}
+          <div className="flex flex-col justify-between">
+            <div>
+              <p className="text-2xl font-black uppercase tracking-wide text-red-600 sm:text-3xl">{product.artist}</p>
+              <h2 className="mt-1 text-xl font-bold text-zinc-900">{product.title}</h2>
+              {product.price && <p className="mt-2 text-2xl font-black text-zinc-950">{Number(product.price).toFixed(2)} €</p>}
 
-            <div className="mt-4 space-y-3.5 rounded-xl border border-zinc-200 bg-zinc-50 p-4">
-              {sizeList.length > 0 && (
+              <div className="mt-5 space-y-4">
+                {sizeList.length > 0 && (
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">Size</p>
+                    <div className="mt-1.5 flex flex-wrap gap-2">
+                      {sizeList.map((sz) => (
+                        <button
+                          key={sz}
+                          onClick={() => setSelectedSize(sz)}
+                          className={`min-w-[44px] rounded-lg border px-3 py-1.5 text-xs font-bold transition ${
+                            selectedSize === sz
+                              ? "border-zinc-950 bg-zinc-950 text-white"
+                              : "border-zinc-300 bg-white text-zinc-800 hover:border-zinc-950"
+                          }`}
+                        >
+                          {sz}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <div>
-                  <p className="text-xs font-bold uppercase text-zinc-500">Available Size</p>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {sizeList.map((sz) => (
-                      <button key={sz} onClick={() => setSelectedSize(sz)} className={`rounded-md border px-3 py-1 text-xs font-bold transition ${selectedSize === sz ? "border-red-600 bg-red-600 text-white" : "border-zinc-300 bg-white text-zinc-800"}`}>{sz}</button>
-                    ))}
+                  <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">Quantity</p>
+                  <div className="mt-1.5 inline-flex items-center rounded-lg border border-zinc-300 bg-white">
+                    <button onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="px-3.5 py-1.5 text-sm font-bold text-zinc-700 hover:bg-zinc-100">−</button>
+                    <span className="px-4 text-sm font-black text-zinc-950">{quantity}</span>
+                    <button onClick={() => setQuantity((q) => q + 1)} className="px-3.5 py-1.5 text-sm font-bold text-zinc-700 hover:bg-zinc-100">+</button>
                   </div>
                 </div>
-              )}
 
-              <div>
-                <p className="text-xs font-bold uppercase text-zinc-500">Quantity</p>
-                <div className="mt-1 inline-flex items-center rounded-lg border border-zinc-300 bg-white">
-                  <button onClick={() => setQuantity((q) => Math.max(1, q - 1))} className="px-3 py-1 text-sm font-bold">−</button>
-                  <span className="px-3.5 text-sm font-black">{quantity}</span>
-                  <button onClick={() => setQuantity((q) => q + 1)} className="px-3 py-1 text-sm font-bold">+</button>
+                <button
+                  onClick={() => {
+                    addItem(product, selectedSize, quantity);
+                    setAddedFeedback(true);
+                    setTimeout(() => setAddedFeedback(false), 2000);
+                  }}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-950 px-4 py-3 text-sm font-bold text-white transition hover:bg-zinc-800"
+                >
+                  {addedFeedback ? (
+                    <><Check className="h-4 w-4 text-emerald-400" /> Added to Wishlist</>
+                  ) : (
+                    <><Heart className="h-4 w-4 fill-white text-white" /> Add to Wishlist</>
+                  )}
+                </button>
+
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Direct Order</span>
+                    <button onClick={handleCopyMessage} className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-600 hover:text-zinc-950">
+                      {copiedMsg ? <><Check className="h-3.5 w-3.5 text-emerald-600" /> Copied</> : <><Copy className="h-3.5 w-3.5" /> Copy message</>}
+                    </button>
+                  </div>
+
+                  <div className="mt-2.5 grid grid-cols-2 gap-2">
+                    <a
+                      href={getWhatsAppUrl(orderMsg)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700"
+                    >
+                      <WhatsAppIcon /> WhatsApp
+                    </a>
+                    <a
+                      href={getInstagramUrl()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={handleCopyMessage}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-xs font-bold text-zinc-900 transition hover:border-zinc-950"
+                    >
+                      <InstagramIcon className="h-4 w-4 text-pink-600" /> Instagram
+                    </a>
+                  </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <a href={getWhatsAppUrl(orderMsg)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2.5 text-xs font-bold text-white hover:bg-emerald-700">
-                  <WhatsAppIcon /> Send via WhatsApp
-                </a>
-                <button onClick={() => { addItem(product, selectedSize, quantity); setAddedFeedback(true); setTimeout(() => setAddedFeedback(false), 2000); }} className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-xs font-bold text-zinc-900 hover:border-red-600 hover:text-red-600">
-                  {addedFeedback ? <><Check className="h-4 w-4 text-emerald-600" /> Added to Wishlist</> : <><Heart className="h-4 w-4 text-red-600" /> Add to Wishlist</>}
-                </button>
+              <div className="mt-5 space-y-1.5 border-y border-zinc-200 py-3.5 text-sm">
+                {product.category && <div className="flex justify-between"><span className="text-zinc-500">Category:</span><span className="font-bold">{product.category}</span></div>}
+                {product.subcategory && <div className="flex justify-between"><span className="text-zinc-500">Subcategory:</span><span className="font-bold">{product.subcategory}</span></div>}
+                {product.gender && <div className="flex justify-between"><span className="text-zinc-500">Fit:</span><span className="font-bold">{product.gender}</span></div>}
+                {product.genre && <div className="flex justify-between"><span className="text-zinc-500">Genre:</span><span className="font-bold">{product.genre}</span></div>}
+                {product.subgenre && <div className="flex justify-between"><span className="text-zinc-500">Subgenre:</span><span className="font-bold">{product.subgenre}</span></div>}
+                {product.color && <div className="flex justify-between"><span className="text-zinc-500">Color:</span><span className="font-bold">{product.color}</span></div>}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 border-t border-zinc-200 pt-2.5">
-                <button onClick={handleCopyInstagram} className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-bold text-zinc-800 hover:bg-zinc-100">
-                  {copiedMsg ? <><Check className="h-3.5 w-3.5 text-emerald-600" /> Order Message Copied!</> : <><Copy className="h-3.5 w-3.5" /> Copy Order Message</>}
-                </button>
-                <a href={getInstagramUrl()} target="_blank" rel="noopener noreferrer" onClick={handleCopyInstagram} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 px-3 py-2 text-xs font-bold text-white hover:opacity-90">
-                  <InstagramIcon className="h-3.5 w-3.5" /> Send to Instagram
-                </a>
-              </div>
+              {product.description && (
+                <div className="mt-4">
+                  <p className="text-xs font-bold uppercase text-zinc-400">Description</p>
+                  <p className="mt-1 whitespace-pre-line text-sm text-zinc-700">{product.description}</p>
+                </div>
+              )}
             </div>
-
-            <div className="mt-4 space-y-1.5 border-y border-zinc-200 py-3 text-sm">
-              {product.category && <div className="flex justify-between"><span className="text-zinc-500">Category:</span><span className="font-bold">{product.category}</span></div>}
-              {product.subcategory && <div className="flex justify-between"><span className="text-zinc-500">Subcategory:</span><span className="font-bold">{product.subcategory}</span></div>}
-              {product.gender && <div className="flex justify-between"><span className="text-zinc-500">Fit:</span><span className="font-bold">{product.gender}</span></div>}
-              {product.genre && <div className="flex justify-between"><span className="text-zinc-500">Genre:</span><span className="font-bold">{product.genre}</span></div>}
-              {product.subgenre && <div className="flex justify-between"><span className="text-zinc-500">Subgenre:</span><span className="font-bold">{product.subgenre}</span></div>}
-              {product.color && <div className="flex justify-between"><span className="text-zinc-500">Color:</span><span className="font-bold">{product.color}</span></div>}
-            </div>
-
-            {product.description && (
-              <div className="mt-3">
-                <p className="text-xs font-bold uppercase text-zinc-400">Description</p>
-                <p className="mt-1 whitespace-pre-line text-sm text-zinc-700">{product.description}</p>
-              </div>
-            )}
           </div>
         </div>
       </div>
