@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { X, Trash2, Copy, Check, Plus } from "lucide-react";
+import { X, Trash2, Check, Plus } from "lucide-react";
 import { useWishlist } from "./WishlistContext";
 import { WhatsAppIcon, InstagramIcon, getWhatsAppUrl, getInstagramUrl } from "./Header";
 
@@ -45,8 +45,8 @@ export default function WishlistDrawer() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="truncate text-xs font-black uppercase text-zinc-950">{item.artist}</p>
-                      <p className="line-clamp-2 text-sm font-semibold text-zinc-700">{item.title}</p>
+                      <p className="truncate text-xs font-black uppercase text-red-600">{item.artist}</p>
+                      <p className="line-clamp-2 text-sm font-semibold text-zinc-800">{item.title}</p>
                     </div>
                     <button onClick={() => removeItem(item.key)} title="Remove" className="text-zinc-400 hover:text-zinc-950">
                       <Trash2 className="h-4 w-4" />
@@ -83,48 +83,15 @@ export default function WishlistDrawer() {
 
         {items.length > 0 && (
           <div className="space-y-2.5 border-t border-zinc-200 bg-zinc-100 p-4">
-            <a
-              href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
-            >
+            <a href={waUrl} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700">
               <WhatsAppIcon /> Order Wishlist via WhatsApp
             </a>
-
-            <a
-              href={getInstagramUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={handleCopyOrder}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-bold text-zinc-900 transition hover:border-zinc-950"
-            >
-              {copied ? (
-                <>
-                  <Check className="h-4 w-4 text-emerald-600" /> Copied! Opening Instagram...
-                </>
-              ) : (
-                <>
-                  <InstagramIcon className="h-4 w-4 text-pink-600" /> Copy Wishlist &amp; Open Instagram
-                </>
-              )}
+            <a href={getInstagramUrl()} target="_blank" rel="noopener noreferrer" onClick={handleCopyOrder} className="flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-bold text-zinc-900 transition hover:border-zinc-950">
+              {copied ? <><Check className="h-4 w-4 text-emerald-600" /> Copied! Opening Instagram...</> : <><InstagramIcon className="h-4 w-4 text-pink-600" /> Copy Wishlist &amp; Open Instagram</>}
             </a>
-
             <p className="text-center text-[11px] text-zinc-500">
               For Instagram: wishlist text is copied automatically — just paste it in DM.
             </p>
-          </div>
-        )}
-
-
-            <div className="grid grid-cols-2 gap-2">
-              <button onClick={handleCopyOrder} className="flex items-center justify-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-xs font-bold text-zinc-900 hover:border-zinc-950">
-                {copied ? <><Check className="h-4 w-4 text-emerald-600" /> Copied!</> : <><Copy className="h-4 w-4" /> Copy Order Message</>}
-              </button>
-              <a href={getInstagramUrl()} target="_blank" rel="noopener noreferrer" onClick={handleCopyOrder} className="flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 px-3 py-2.5 text-xs font-bold text-white hover:opacity-90">
-                <InstagramIcon /> Send via Instagram
-              </a>
-            </div>
           </div>
         )}
       </div>
