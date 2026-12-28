@@ -3,11 +3,12 @@ import { Search, X, Heart } from "lucide-react";
 import { useWishlist } from "./WishlistContext";
 
 export function getWhatsAppUrl(text) {
-  return `https://whatsapp.com{encodeURIComponent(text)}`;
+  const base = ["https:/", "https://whatsapp.com", "send"].join("/");
+  return `${base}?phone=4915755561840&text=${encodeURIComponent(text)}`;
 }
 
 export function getInstagramUrl() {
-  return "https://instagram.com";
+  return ["https:/", "https://instagram.com", "moroccanmetalshop", ""].join("/");
 }
 
 export function WhatsAppIcon({ className = "h-4 w-4" }) {
@@ -32,7 +33,7 @@ export default function Header({ search, setSearch, setPage }) {
 
   return (
     <header className="border-b border-zinc-800 bg-zinc-950 text-white">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-5 md:flex-row">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-4 md:flex-row">
         <a
           href="/"
           onClick={(e) => {
@@ -40,13 +41,13 @@ export default function Header({ search, setSearch, setPage }) {
             setSearch("");
             setPage(0);
           }}
-          className="text-center md:text-left"
+          className="shrink-0"
         >
           <span
-            style={{ fontFamily: "var(--font-metal), serif" }}
-            className="text-4xl tracking-wider text-yellow-400 drop-shadow-[0_2px_10px_rgba(250,204,21,0.4)] sm:text-5xl md:text-6xl"
+            style={{ fontFamily: "var(--font-metal), impact, sans-serif" }}
+            className="inline-block -skew-x-6 whitespace-nowrap border-y-2 border-yellow-400/70 px-1.5 py-0.5 text-2xl uppercase tracking-widest text-yellow-400 drop-shadow-[0_2px_0_#000] sm:text-3xl"
           >
-            Moroccan Metal Shop
+            MOROCCAN METAL SHOP
           </span>
         </a>
 
@@ -60,7 +61,7 @@ export default function Header({ search, setSearch, setPage }) {
               setPage(0);
             }}
             placeholder="Search band, album, shirt, patch..."
-            className="w-full rounded-full border border-zinc-700 bg-zinc-900 py-2.5 pl-10 pr-9 text-sm text-white placeholder-zinc-400 focus:border-yellow-400 focus:outline-none"
+            className="w-full rounded-full border border-zinc-700 bg-zinc-900 py-2 pl-10 pr-9 text-sm text-white placeholder-zinc-400 focus:border-yellow-400 focus:outline-none"
           />
           {search && (
             <button
@@ -75,7 +76,7 @@ export default function Header({ search, setSearch, setPage }) {
           )}
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2.5">
           <button
             onClick={() => setDrawerOpen(true)}
             className="relative inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-bold text-white transition hover:border-yellow-400"
