@@ -51,10 +51,39 @@ export function WishlistProvider({ children }) {
     });
   };
 
-  const updateItem = (key, updates) => {
-    setItems((prev) =>
-      prev.map((i) => (i.key === key ? { ...i, ...updates } : i))
+  const addAnotherSize = (item) => {
+    const unused = (item.availableSizes || []).find(
+      (sz) => !items.some((x) => x.id === item.id && x.size === sz)
     );
+    const nextSize = unused || item.size || "";
+    const uniqueKey = `${item.id}_${nextSize}_${Date.now()}`;
+    setItems((prev) => [
+      ...prev,
+      { ...item, key: uniqueKey, size: nextSize, quantity: 1 }
+    ]);
+  };
+
+  const updateItem = (key, updates) => {
+    setItems((prev) => {
+      const current = prev.find((i) => i.key === key);
+      if (!current) return prev;
+      const nextSize = updates.size !== undefined ? updates.size : current.size;
+      const nextQty = updates.quantity !== undefined ? updates.quantity : current.quantity;
+      const mergedKey = `${current.id}_${nextSize}`;
+
+      const duplicate = prev.find((i) => i.key !== key && i.id === current.id && i.size === nextSize);
+      if (duplicate) {
+        return prev
+          .filter((i) => i.key !== key)
+          .map((i) =>
+            i.key === duplicate.key ? { ...i, quantity: i.quantity + nextQty } : i
+          );
+      }
+
+      return prev.map((i) =>
+        i.key === key ? { ...i, ...updates, key: mergedKey, size: nextSize, quantity: nextQty } : i
+      );
+    });
   };
 
   const removeItem = (key) => {
@@ -80,6 +109,7 @@ export function WishlistProvider({ children }) {
         drawerOpen,
         setDrawerOpen,
         addItem,
+        addAnotherSize,
         updateItem,
         removeItem,
         buildOrderMessage
