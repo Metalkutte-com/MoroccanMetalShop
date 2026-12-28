@@ -46,13 +46,26 @@ export default function CatalogPage() {
 
   useEffect(() => {
     supabase.rpc("get_band_counts").then(({ data }) => {
-      if (data) setBands(data.map((d) => ({ value: d.artist, count: d.item_count, tier: d.band_tier || "UNDERGROUND" })));
+      if (data) {
+        setBands(
+          data.map((d) => ({
+            value: d.artist,
+            count: d.item_count,
+            tier: d.band_tier || "UNDERGROUND"
+          }))
+        );
+      }
     });
   }, []);
 
   useEffect(() => {
     setLoading(true);
-    let q = supabase.from("public_products").select("*", { count: "exact" }).order("id", { ascending: false }).range(page * PER_PAGE, (page + 1) * PER_PAGE - 1);
+    let q = supabase
+      .from("public_products")
+      .select("*", { count: "exact" })
+      .order("id", { ascending: false })
+      .range(page * PER_PAGE, (page + 1) * PER_PAGE - 1);
+
     if (search.trim()) q = q.or(`artist.ilike.%${search}%,title.ilike.%${search}%`);
     if (selectedBands.length > 0) q = q.in("artist", selectedBands);
     if (selectedCats.length > 0) q = q.in("category", selectedCats);
@@ -60,8 +73,15 @@ export default function CatalogPage() {
     if (selectedGenres.length > 0) q = q.in("genre", selectedGenres);
     if (selectedSubgenres.length > 0) q = q.in("subgenre", selectedSubgenres);
     if (selectedFits.length > 0) q = q.in("gender", selectedFits);
-    if (selectedSizes.length > 0) q = q.or(selectedSizes.map((s) => `sizes.ilike.%${s}%`).join(","));
-    q.then(({ data, count }) => { setProducts(data || []); setTotal(count || 0); setLoading(false); });
+    if (selectedSizes.length > 0) {
+      q = q.or(selectedSizes.map((s) => `sizes.ilike.%${s}%`).join(","));
+    }
+
+    q.then(({ data, count }) => {
+      setProducts(data || []);
+      setTotal(count || 0);
+      setLoading(false);
+    });
   }, [search, selectedBands, selectedCats, selectedSubcats, selectedGenres, selectedSubgenres, selectedFits, selectedSizes, page]);
 
   const openQuickWa = (e, prod) => {
@@ -73,20 +93,21 @@ export default function CatalogPage() {
   };
 
   const hasActiveFilters = search || selectedBands.length > 0 || selectedCats.length > 0 || selectedSubcats.length > 0 || selectedGenres.length > 0 || selectedSubgenres.length > 0 || selectedFits.length > 0 || selectedSizes.length > 0;
-  const filterBtn = (active) => `flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-bold transition ${active ? "border-zinc-950 bg-zinc-950 text-yellow-400" : "border-zinc-300 bg-white text-zinc-900 hover:border-zinc-950"}`;
+  const fBtn = (active) => `flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-bold transition ${active ? "border-zinc-950 bg-zinc-950 text-yellow-400" : "border-zinc-300 bg-white text-zinc-900 hover:border-zinc-950"}`;
+
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <Header search={search} setSearch={setSearch} setPage={setPage} />
 
       <div className="sticky top-0 z-30 border-b border-zinc-200 bg-zinc-100/95 shadow-sm backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-2.5">
-          <button onClick={() => setOpenModal("bands")} className={filterBtn(selectedBands.length > 0)}>Bands {selectedBands.length > 0 ? `(${selectedBands.length})` : `(${bands.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
-          <button onClick={() => setOpenModal("categories")} className={filterBtn(selectedCats.length > 0)}>Categories {selectedCats.length > 0 && `(${selectedCats.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
-          <button onClick={() => setOpenModal("subcategories")} className={filterBtn(selectedSubcats.length > 0)}>Subcategories {selectedSubcats.length > 0 && `(${selectedSubcats.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
-          <button onClick={() => setOpenModal("genres")} className={filterBtn(selectedGenres.length > 0)}>Genres {selectedGenres.length > 0 && `(${selectedGenres.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
-          <button onClick={() => setOpenModal("subgenres")} className={filterBtn(selectedSubgenres.length > 0)}>Subgenres {selectedSubgenres.length > 0 && `(${selectedSubgenres.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
-          <button onClick={() => setOpenModal("fits")} className={filterBtn(selectedFits.length > 0)}>Fit {selectedFits.length > 0 && `(${selectedFits.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
-          <button onClick={() => setOpenModal("sizes")} className={filterBtn(selectedSizes.length > 0)}>Size {selectedSizes.length > 0 && `(${selectedSizes.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
+          <button onClick={() => setOpenModal("bands")} className={fBtn(selectedBands.length > 0)}>Bands {selectedBands.length > 0 ? `(${selectedBands.length})` : `(${bands.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
+          <button onClick={() => setOpenModal("categories")} className={fBtn(selectedCats.length > 0)}>Categories {selectedCats.length > 0 && `(${selectedCats.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
+          <button onClick={() => setOpenModal("subcategories")} className={fBtn(selectedSubcats.length > 0)}>Subcategories {selectedSubcats.length > 0 && `(${selectedSubcats.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
+          <button onClick={() => setOpenModal("genres")} className={fBtn(selectedGenres.length > 0)}>Genres {selectedGenres.length > 0 && `(${selectedGenres.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
+          <button onClick={() => setOpenModal("subgenres")} className={fBtn(selectedSubgenres.length > 0)}>Subgenres {selectedSubgenres.length > 0 && `(${selectedSubgenres.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
+          <button onClick={() => setOpenModal("fits")} className={fBtn(selectedFits.length > 0)}>Fit {selectedFits.length > 0 && `(${selectedFits.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
+          <button onClick={() => setOpenModal("sizes")} className={fBtn(selectedSizes.length > 0)}>Size {selectedSizes.length > 0 && `(${selectedSizes.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
           {hasActiveFilters && (
             <button onClick={() => { setSearch(""); setSelectedBands([]); setSelectedCats([]); setSelectedSubcats([]); setSelectedGenres([]); setSelectedSubgenres([]); setSelectedFits([]); setSelectedSizes([]); setPage(0); }} className="rounded-lg bg-yellow-400 px-2.5 py-1 text-xs font-black text-zinc-950 hover:bg-yellow-300">Reset all</button>
           )}
@@ -157,9 +178,7 @@ export default function CatalogPage() {
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onClick={() => setWaQuick(null)}>
             <div className="relative w-full max-w-md rounded-2xl border border-zinc-800 bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-              <button onClick={() => setWaQuick(null)} className="absolute right-4 top-4 rounded-full bg-zinc-950 p-1.5 text-yellow-400">
-                <X className="h-4 w-4" />
-              </button>
+              <button onClick={() => setWaQuick(null)} className="absolute right-4 top-4 rounded-full bg-zinc-950 p-1.5 text-yellow-400"><X className="h-4 w-4" /></button>
               <p className="text-lg font-black uppercase text-zinc-950">{waQuick.artist}</p>
               <p className="text-sm font-bold text-zinc-700">{waQuick.title}</p>
               {qSizes.length > 0 && (
@@ -167,13 +186,7 @@ export default function CatalogPage() {
                   <p className="text-xs font-bold uppercase text-zinc-500">Available Size</p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {qSizes.map((sz) => (
-                      <button
-                        key={sz}
-                        onClick={() => setWaSize(sz)}
-                        className={`rounded-md border px-3 py-1 text-xs font-bold ${waSize === sz ? "border-zinc-950 bg-zinc-950 text-yellow-400" : "border-zinc-300 bg-white text-zinc-800"}`}
-                      >
-                        {sz}
-                      </button>
+                      <button key={sz} onClick={() => setWaSize(sz)} className={`rounded-md border px-3 py-1 text-xs font-bold ${waSize === sz ? "border-zinc-950 bg-zinc-950 text-yellow-400" : "border-zinc-300 bg-white text-zinc-800"}`}>{sz}</button>
                     ))}
                   </div>
                 </div>
@@ -186,13 +199,7 @@ export default function CatalogPage() {
                   <button onClick={() => setWaQty((q) => q + 1)} className="px-3.5 py-1 text-sm font-bold">+</button>
                 </div>
               </div>
-              <a
-                href={getWhatsAppUrl(msg)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setWaQuick(null)}
-                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-700"
-              >
+              <a href={getWhatsAppUrl(msg)} target="_blank" rel="noopener noreferrer" onClick={() => setWaQuick(null)} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-700">
                 <WhatsAppIcon /> Send via WhatsApp
               </a>
             </div>
