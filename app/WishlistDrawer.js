@@ -83,9 +83,39 @@ export default function WishlistDrawer() {
 
         {items.length > 0 && (
           <div className="space-y-2.5 border-t border-zinc-200 bg-zinc-100 p-4">
-            <a href={waUrl} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-700">
-              <WhatsAppIcon /> Send Wishlist via WhatsApp
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+            >
+              <WhatsAppIcon /> Order Wishlist via WhatsApp
             </a>
+
+            <a
+              href={getInstagramUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={handleCopyOrder}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-xs font-bold text-zinc-900 transition hover:border-zinc-950"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-4 w-4 text-emerald-600" /> Copied! Opening Instagram...
+                </>
+              ) : (
+                <>
+                  <InstagramIcon className="h-4 w-4 text-pink-600" /> Copy Wishlist &amp; Open Instagram
+                </>
+              )}
+            </a>
+
+            <p className="text-center text-[11px] text-zinc-500">
+              For Instagram: wishlist text is copied automatically — just paste it in DM.
+            </p>
+          </div>
+        )}
+
 
             <div className="grid grid-cols-2 gap-2">
               <button onClick={handleCopyOrder} className="flex items-center justify-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-xs font-bold text-zinc-900 hover:border-zinc-950">
