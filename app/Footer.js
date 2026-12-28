@@ -6,10 +6,10 @@ export default function Footer() {
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-12 md:grid-cols-2 md:items-center">
         <div>
           <p
-            style={{ fontFamily: "var(--font-metal), serif" }}
-            className="text-4xl tracking-wider text-yellow-400 sm:text-5xl"
+            style={{ fontFamily: "var(--font-metal), impact, sans-serif" }}
+            className="inline-block -skew-x-6 whitespace-nowrap border-y-2 border-yellow-400/70 px-1.5 py-0.5 text-2xl uppercase tracking-widest text-yellow-400 sm:text-3xl"
           >
-            Moroccan Metal Shop
+            MOROCCAN METAL SHOP
           </p>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-zinc-400">
             Official Rock & Metal merchandise, band shirts, hoodies, patches, vinyl records and CDs. Contact us directly via WhatsApp or Instagram for orders and availability.
