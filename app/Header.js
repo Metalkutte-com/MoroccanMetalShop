@@ -10,7 +10,7 @@ export function getWhatsAppUrl(text) {
 }
 
 export function getInstagramUrl() {
-  return `https://instagram.com{INSTAGRAM_HANDLE}`;
+  return `https://instagram.com{INSTAGRAM_HANDLE}/`;
 }
 
 export function WhatsAppIcon({ className = "h-4 w-4" }) {
@@ -35,7 +35,7 @@ export default function Header({ search, setSearch, setPage }) {
 
   return (
     <header className="border-b border-zinc-800 bg-zinc-950 text-white">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-5 md:flex-row">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-4 md:flex-row">
         <a
           href="/"
           onClick={(e) => {
@@ -43,10 +43,13 @@ export default function Header({ search, setSearch, setPage }) {
             setSearch("");
             setPage(0);
           }}
-          className="flex items-center gap-3 text-center md:text-left"
+          className="text-center md:text-left"
         >
-          <span className="font-metal text-3xl tracking-wider text-white sm:text-4xl">
-            MOROCCAN <span className="text-red-600">METAL SHOP</span>
+          <span
+            style={{ fontFamily: "var(--font-pirata), 'Pirata One', serif" }}
+            className="text-3xl tracking-wider text-yellow-400 drop-shadow sm:text-4xl"
+          >
+            MOROCCAN METAL SHOP
           </span>
         </a>
 
@@ -60,7 +63,7 @@ export default function Header({ search, setSearch, setPage }) {
               setPage(0);
             }}
             placeholder="Search band, album, shirt, patch..."
-            className="w-full rounded-full border border-zinc-700 bg-zinc-900 py-2.5 pl-10 pr-9 text-sm text-white placeholder-zinc-400 focus:border-red-600 focus:outline-none"
+            className="w-full rounded-full border border-zinc-700 bg-zinc-900 py-2 pl-10 pr-9 text-sm text-white placeholder-zinc-400 focus:border-yellow-400 focus:outline-none"
           />
           {search && (
             <button
@@ -78,12 +81,12 @@ export default function Header({ search, setSearch, setPage }) {
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => setDrawerOpen(true)}
-            className="relative inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-bold text-white transition hover:border-red-500"
+            className="relative inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-xs font-bold text-white transition hover:border-yellow-400"
           >
             <Heart className="h-4 w-4 fill-red-600 text-red-600" />
             <span>Wishlist</span>
             {totalWish > 0 && (
-              <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-black text-white">
+              <span className="rounded-full bg-yellow-400 px-1.5 py-0.5 text-[10px] font-black text-zinc-950">
                 {totalWish}
               </span>
             )}
@@ -92,7 +95,7 @@ export default function Header({ search, setSearch, setPage }) {
           <a
             href={getWhatsAppUrl("Hi Moroccan Metal Shop!")}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             title="WhatsApp"
             className="rounded-full bg-emerald-600 p-2.5 text-white transition hover:bg-emerald-500"
           >
@@ -102,7 +105,7 @@ export default function Header({ search, setSearch, setPage }) {
           <a
             href={getInstagramUrl()}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             title="Instagram"
             className="rounded-full bg-gradient-to-tr from-purple-600 to-pink-600 p-2.5 text-white transition hover:opacity-90"
           >
