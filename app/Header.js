@@ -3,13 +3,13 @@ import { Search, X, Heart } from "lucide-react";
 import { useWishlist } from "./WishlistContext";
 
 export function getWhatsAppUrl(text) {
-  const base = ["https:/", "https://whatsapp.com", "send"].join("/");
-  return `${base}?phone=4915755561840&text=${encodeURIComponent(text)}`;
+  return "https://whatsapp.com" + encodeURIComponent(text);
 }
 
 export function getInstagramUrl() {
-  return ["https:/", "https://instagram.com", "moroccanmetalshop", ""].join("/");
+  return "https://instagram.com";
 }
+
 
 export function WhatsAppIcon({ className = "h-4 w-4" }) {
   return (
