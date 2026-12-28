@@ -86,8 +86,13 @@ export function WishlistProvider({ children }) {
     });
   };
 
-  const removeItem = (key) => {
-    setItems((prev) => prev.filter((i) => i.key !== key));
+  const toggleItem = (product) => {
+    const exists = items.some((i) => i.id === product.id);
+    if (exists) {
+      setItems((prev) => prev.filter((i) => i.id !== product.id));
+    } else {
+      addItem(product);
+    }
   };
 
   const buildOrderMessage = (list = items) => {
