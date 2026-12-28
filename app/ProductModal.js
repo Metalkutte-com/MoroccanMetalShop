@@ -122,13 +122,43 @@ export default function ProductModal({ product, onClose }) {
                   )}
                 </button>
 
-                <div className="rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Direct Order</span>
-                    <button onClick={handleCopyMessage} className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-600 hover:text-zinc-950">
-                      {copiedMsg ? <><Check className="h-3.5 w-3.5 text-emerald-600" /> Copied</> : <><Copy className="h-3.5 w-3.5" /> Copy message</>}
-                    </button>
-                  </div>
+                <div className="space-y-2.5 rounded-xl border border-zinc-200 bg-zinc-50 p-3.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                    Direct Order
+                  </p>
+
+                  <a
+                    href={getWhatsAppUrl(orderMsg)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-700"
+                  >
+                    <WhatsAppIcon /> Order via WhatsApp
+                  </a>
+
+                  <a
+                    href={getInstagramUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={handleCopyMessage}
+                    className="flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-xs font-bold text-zinc-900 transition hover:border-zinc-950"
+                  >
+                    {copiedMsg ? (
+                      <>
+                        <Check className="h-4 w-4 text-emerald-600" /> Copied! Opening Instagram...
+                      </>
+                    ) : (
+                      <>
+                        <InstagramIcon className="h-4 w-4 text-pink-600" /> Copy Message &amp; Open Instagram
+                      </>
+                    )}
+                  </a>
+
+                  <p className="text-center text-[11px] text-zinc-500">
+                    For Instagram: order text is copied automatically — just paste it in DM.
+                  </p>
+                </div>
+
 
                   <div className="mt-2.5 grid grid-cols-2 gap-2">
                     <a
