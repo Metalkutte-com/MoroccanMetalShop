@@ -90,15 +90,15 @@ export function WishlistProvider({ children }) {
     setItems((prev) => prev.filter((i) => i.key !== key));
   };
 
-  const formatSingleLine = (item) => {
-    const sizePart = item.size ? ` - Size: ${item.size}` : "";
-    const idPart = item.product_code ? ` (${item.product_code})` : "";
-    return `${item.quantity}x ${item.artist} - ${item.title}${sizePart}${idPart}`;
-  };
-
   const buildOrderMessage = (list = items) => {
     if (!list || list.length === 0) return "";
-    const lines = list.map(formatSingleLine).join("\n");
+    const lines = list
+      .map((item) => {
+        const sizePart = item.size ? ` - Size: ${item.size}` : "";
+        const idPart = item.product_code ? ` (${item.product_code})` : "";
+        return `${item.quantity}x ${item.artist} - ${item.title}${sizePart}${idPart}`;
+      })
+      .join("\n");
     return `Hi Moroccan Metal Shop, I'm interested in:\n${lines}`;
   };
 
