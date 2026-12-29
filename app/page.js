@@ -66,16 +66,34 @@ export default function CatalogPage() {
       .order("id", { ascending: false })
       .range(page * PER_PAGE, (page + 1) * PER_PAGE - 1);
 
-    if (search.trim()) q = q.or(`artist.ilike.%${search}%,title.ilike.%${search}%`);
+    const andFilters = [];
+
+    if (search.trim()) {
+      const s = search.trim();
+      andFilters.push(`or(artist.ilike.%${s}%,title.ilike.%${s}%)`);
+    }
     if (selectedBands.length > 0) q = q.in("artist", selectedBands);
     if (selectedCats.length > 0) q = q.in("category", selectedCats);
     if (selectedSubcats.length > 0) q = q.in("subcategory", selectedSubcats);
     if (selectedGenres.length > 0) q = q.in("genre", selectedGenres);
     if (selectedSubgenres.length > 0) q = q.in("subgenre", selectedSubgenres);
-    if (selectedFits.length > 0) q = q.in("gender", selectedFits);
-    if (selectedSizes.length > 0) {
-      q = q.or(selectedSizes.map((s) => `sizes.ilike.%${s}%`).join(","));
+
+    if (selectedFits.length > 0) {
+      const fitParts = selectedFits.map((f) =>
+        f === "Men" ? `gender.eq.Men,gender.eq.Men, Unisex` : `gender.eq.${f}`
+      );
+      andFilters.push(`or(${fitParts.join(",")})`);
     }
+
+    if (selectedSizes.length > 0) {
+      const sizeParts = selectedSizes.map((s) => `sizes.ilike.%${s}%`);
+      andFilters.push(`or(${sizeParts.join(",")})`);
+    }
+
+    if (andFilters.length > 0) {
+      q = q.and(andFilters.join(","));
+    }
+
 
     q.then(({ data, count }) => {
       setProducts(data || []);
