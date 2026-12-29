@@ -114,6 +114,7 @@ export function WishlistProvider({ children }) {
         drawerOpen,
         setDrawerOpen,
         addItem,
+        toggleItem,
         addAnotherSize,
         updateItem,
         removeItem,
