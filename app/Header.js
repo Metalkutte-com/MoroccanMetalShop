@@ -52,38 +52,40 @@ export default function Header({ search, setSearch, setPage }) {
           >
             MOROCCAN METAL SHOP
           </span>
-          <span className="mt-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-300">
+          <span className="mt-1.5 text-xs font-extrabold uppercase tracking-[0.2em] text-zinc-200 sm:text-sm">
             Spin It. Wear It. Live It.
-          </span>
-          <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-yellow-400/90">
-            100% Official Band Merchandise
           </span>
         </a>
 
-        <div className="relative w-full max-w-md">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
-          <input
-            type="text"
-            value={search || ""}
-            onChange={(e) => {
-              if (typeof setSearch === "function") setSearch(e.target.value);
-              if (typeof setPage === "function") setPage(0);
-            }}
-            placeholder="Search band, album, shirt, patch..."
-            className="w-full rounded-full border border-zinc-700 bg-zinc-900 py-2 pl-10 pr-9 text-sm text-white placeholder-zinc-400 focus:border-yellow-400 focus:outline-none"
-          />
-          {search && (
-            <button
-              type="button"
-              onClick={() => {
-                if (typeof setSearch === "function") setSearch("");
+        <div className="flex w-full max-w-md flex-col items-center">
+          <div className="relative w-full">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+            <input
+              type="text"
+              value={search || ""}
+              onChange={(e) => {
+                if (typeof setSearch === "function") setSearch(e.target.value);
                 if (typeof setPage === "function") setPage(0);
               }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
+              placeholder="Search band, album, shirt, patch..."
+              className="w-full rounded-full border border-zinc-700 bg-zinc-900 py-2 pl-10 pr-9 text-sm text-white placeholder-zinc-400 focus:border-yellow-400 focus:outline-none"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof setSearch === "function") setSearch("");
+                  if (typeof setPage === "function") setPage(0);
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          <span className="mt-1.5 text-center text-xs font-bold uppercase tracking-[0.18em] text-yellow-400 sm:text-sm">
+            100% Official Band Merchandise
+          </span>
         </div>
 
         <div className="flex shrink-0 items-center gap-2.5">
