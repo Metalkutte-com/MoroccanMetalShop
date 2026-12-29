@@ -14,8 +14,6 @@ export function getInstagramUrl() {
   return "https://" + host + "/" + user + "/";
 }
 
-
-
 export function WhatsAppIcon({ className = "h-4 w-4" }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -46,13 +44,17 @@ export default function Header({ search, setSearch, setPage }) {
             setSearch("");
             setPage(0);
           }}
-          className="shrink-0"
+          className="flex shrink-0 flex-col items-center md:items-start"
         >
           <span
             style={{ fontFamily: "var(--font-metal), impact, sans-serif" }}
             className="inline-block -skew-x-6 whitespace-nowrap border-y-2 border-yellow-400/70 px-1.5 py-0.5 text-2xl uppercase tracking-widest text-yellow-400 drop-shadow-[0_2px_0_#000] sm:text-3xl"
           >
             MOROCCAN METAL SHOP
+          </span>
+          <span className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-zinc-200">
+            Spin It. Wear It. Live It.{" "}
+            <span className="text-yellow-400">• Official Band Merchandise</span>
           </span>
         </a>
 
