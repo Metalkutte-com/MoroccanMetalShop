@@ -44,18 +44,23 @@ export default function Header({ search, setSearch, setPage }) {
             setSearch("");
             setPage(0);
           }}
-          className="flex shrink-0 flex-col items-center md:items-start"
+          className="group flex shrink-0 flex-col items-center md:items-start"
         >
           <span
             style={{ fontFamily: "var(--font-metal), impact, sans-serif" }}
-            className="inline-block -skew-x-6 whitespace-nowrap border-y-2 border-yellow-400/70 px-1.5 py-0.5 text-2xl uppercase tracking-widest text-yellow-400 drop-shadow-[0_2px_0_#000] sm:text-3xl"
+            className="inline-block -skew-x-6 whitespace-nowrap text-3xl uppercase tracking-wider text-yellow-400 drop-shadow-[0_2px_10px_rgba(250,204,21,0.25)] transition group-hover:text-yellow-300 sm:text-4xl"
           >
             MOROCCAN METAL SHOP
           </span>
-          <span className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-zinc-200">
-            Spin It. Wear It. Live It.{" "}
-            <span className="text-yellow-400">• Official Band Merchandise</span>
-          </span>
+
+          <div className="mt-1 flex flex-wrap items-center justify-center gap-2 md:justify-start">
+            <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-zinc-300">
+              Spin It. Wear It. Live It.
+            </span>
+            <span className="rounded bg-yellow-400/15 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-yellow-400 ring-1 ring-inset ring-yellow-400/40">
+              100% Official Band Merchandise
+            </span>
+          </div>
         </a>
 
         <div className="relative w-full max-w-md">
