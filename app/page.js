@@ -50,9 +50,7 @@ export default function CatalogPage() {
       let from = 0;
       const step = 1000;
       while (true) {
-        const { data } = await supabase
-          .rpc("get_band_counts")
-          .range(from, from + step - 1);
+        const { data } = await supabase.rpc("get_band_counts").range(from, from + step - 1);
         if (!data || data.length === 0) break;
         all = all.concat(
           data.map((d) => ({
@@ -69,6 +67,29 @@ export default function CatalogPage() {
     loadAllBands();
   }, []);
 
+  useEffect(() => {
+    setLoading(true);
+    supabase
+      .rpc("search_products", {
+        p_search: search.trim(),
+        p_bands: selectedBands.length > 0 ? selectedBands : null,
+        p_cats: selectedCats.length > 0 ? selectedCats : null,
+        p_subcats: selectedSubcats.length > 0 ? selectedSubcats : null,
+        p_genres: selectedGenres.length > 0 ? selectedGenres : null,
+        p_subgenres: selectedSubgenres.length > 0 ? selectedSubgenres : null,
+        p_fits: selectedFits.length > 0 ? selectedFits : null,
+        p_sizes: selectedSizes.length > 0 ? selectedSizes : null,
+        p_limit: PER_PAGE,
+        p_offset: page * PER_PAGE
+      })
+      .then(({ data, error }) => {
+        if (error) console.error("Search error:", error);
+        const rows = data || [];
+        setProducts(rows);
+        setTotal(rows.length > 0 ? Number(rows[0].total_count) : 0);
+        setLoading(false);
+      });
+  }, [search, selectedBands, selectedCats, selectedSubcats, selectedGenres, selectedSubgenres, selectedFits, selectedSizes, page]);
 
   useEffect(() => {
     setLoading(true);
