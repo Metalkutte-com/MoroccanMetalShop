@@ -15,15 +15,20 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
 );
 
-const SORTED_GENRES = [...MAIN_GENRES].sort((a, b) => a.localeCompare(b));
-const SORTED_SUBGENRES = [...SUBGENRE_OPTIONS].sort((a, b) => a.value.localeCompare(b.value));
-const FITS = ["Kids", "Men", "Unisex", "Women"];
-const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL"];
+const ALL_GENRES = [...MAIN_GENRES].sort((a, b) => a.localeCompare(b));
+const ALL_SUBGENRES = [...SUBGENRE_OPTIONS].sort((a, b) => a.value.localeCompare(b.value));
+const ALL_FITS = ["Kids", "Men", "Unisex", "Women"];
 
 export default function CatalogPage() {
   const { items: wishItems, toggleItem } = useWishlist();
   const [products, setProducts] = useState([]);
   const [bands, setBands] = useState([]);
+  const [availCats, setAvailCats] = useState(MAIN_CATEGORIES);
+  const [availSubcats, setAvailSubcats] = useState(SUBCATEGORY_OPTIONS);
+  const [availGenres, setAvailGenres] = useState(ALL_GENRES);
+  const [availSubgenres, setAvailSubgenres] = useState(ALL_SUBGENRES);
+  const [availFits, setAvailFits] = useState(ALL_FITS);
+
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [selectedBands, setSelectedBands] = useState([]);
@@ -32,7 +37,6 @@ export default function CatalogPage() {
   const [selectedGenres, setSelectedGenres] = useState([]);
   const [selectedSubgenres, setSelectedSubgenres] = useState([]);
   const [selectedFits, setSelectedFits] = useState([]);
-  const [selectedSizes, setSelectedSizes] = useState([]);
   const [openModal, setOpenModal] = useState(null);
   const [page, setPage] = useState(0);
   const [total, setTotal] = useState(0);
@@ -44,29 +48,47 @@ export default function CatalogPage() {
 
   const PER_PAGE = 48;
 
+  // 1. Dynamische Filter-Facetten laden (verknüpft alle Filter miteinander)
   useEffect(() => {
-    async function loadAllBands() {
-      let all = [];
-      let from = 0;
-      const step = 1000;
-      while (true) {
-        const { data } = await supabase.rpc("get_band_counts").range(from, from + step - 1);
-        if (!data || data.length === 0) break;
-        all = all.concat(
-          data.map((d) => ({
-            value: d.artist,
-            count: d.item_count,
-            tier: d.band_tier || "UNDERGROUND"
-          }))
-        );
-        if (data.length < step) break;
-        from += step;
-      }
-      setBands(all);
-    }
-    loadAllBands();
-  }, []);
+    let active = true;
+    supabase
+      .rpc("get_filter_facets", {
+        p_search: String(search || "").trim(),
+        p_bands: selectedBands.length > 0 ? selectedBands : null,
+        p_cats: selectedCats.length > 0 ? selectedCats : null,
+        p_subcats: selectedSubcats.length > 0 ? selectedSubcats : null,
+        p_genres: selectedGenres.length > 0 ? selectedGenres : null,
+        p_subgenres: selectedSubgenres.length > 0 ? selectedSubgenres : null,
+        p_fits: selectedFits.length > 0 ? selectedFits : null
+      })
+      .then(({ data }) => {
+        if (!active || !data) return;
+        if (Array.isArray(data.bands)) setBands(data.bands);
 
+        const cSet = new Set(data.categories || []);
+        setAvailCats(MAIN_CATEGORIES.filter((c) => cSet.has(c) || selectedCats.includes(c)));
+
+        const scSet = new Set(data.subcategories || []);
+        setAvailSubcats(SUBCATEGORY_OPTIONS.filter((s) => scSet.has(s.value) || selectedSubcats.includes(s.value)));
+
+        const gSet = new Set(data.genres || []);
+        setAvailGenres(ALL_GENRES.filter((g) => gSet.has(g) || selectedGenres.includes(g)));
+
+        const sgSet = new Set(data.subgenres || []);
+        setAvailSubgenres(ALL_SUBGENRES.filter((sg) => sgSet.has(sg.value) || selectedSubgenres.includes(sg.value)));
+
+        const fRaw = data.fits || [];
+        const fSet = new Set(fRaw);
+        if (fRaw.includes("Men, Unisex")) {
+          fSet.add("Men");
+          fSet.add("Unisex");
+        }
+        setAvailFits(ALL_FITS.filter((f) => fSet.has(f) || selectedFits.includes(f)));
+      });
+    return () => { active = false; };
+  }, [search, selectedBands, selectedCats, selectedSubcats, selectedGenres, selectedSubgenres, selectedFits]);
+
+  // 2. Gefilterte Produkte laden
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -79,28 +101,19 @@ export default function CatalogPage() {
         p_genres: selectedGenres.length > 0 ? selectedGenres : null,
         p_subgenres: selectedSubgenres.length > 0 ? selectedSubgenres : null,
         p_fits: selectedFits.length > 0 ? selectedFits : null,
-        p_sizes: selectedSizes.length > 0 ? selectedSizes : null,
+        p_sizes: null,
         p_limit: PER_PAGE,
         p_offset: page * PER_PAGE
       })
-      .then(({ data, error }) => {
+      .then(({ data }) => {
         if (!active) return;
-        if (error) {
-          console.error("Search RPC error:", error);
-          setProducts([]);
-          setTotal(0);
-        } else {
-          const rows = Array.isArray(data) ? data : [];
-          setProducts(rows);
-          setTotal(rows.length > 0 ? Number(rows[0].total_count || rows.length) : 0);
-        }
+        const rows = Array.isArray(data) ? data : [];
+        setProducts(rows);
+        setTotal(rows.length > 0 ? Number(rows[0].total_count || rows.length) : 0);
         setLoading(false);
       });
-
-    return () => {
-      active = false;
-    };
-  }, [search, selectedBands, selectedCats, selectedSubcats, selectedGenres, selectedSubgenres, selectedFits, selectedSizes, page]);
+    return () => { active = false; };
+  }, [search, selectedBands, selectedCats, selectedSubcats, selectedGenres, selectedSubgenres, selectedFits, page]);
 
   const openQuickWa = (e, prod) => {
     e.stopPropagation();
@@ -110,7 +123,7 @@ export default function CatalogPage() {
     setWaQty(1);
   };
 
-  const hasActiveFilters = search || selectedBands.length > 0 || selectedCats.length > 0 || selectedSubcats.length > 0 || selectedGenres.length > 0 || selectedSubgenres.length > 0 || selectedFits.length > 0 || selectedSizes.length > 0;
+  const hasActiveFilters = search || selectedBands.length > 0 || selectedCats.length > 0 || selectedSubcats.length > 0 || selectedGenres.length > 0 || selectedSubgenres.length > 0 || selectedFits.length > 0;
   const fBtn = (active) => `flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-bold transition ${active ? "border-zinc-950 bg-zinc-950 text-yellow-400" : "border-zinc-300 bg-white text-zinc-900 hover:border-zinc-950"}`;
 
   return (
@@ -125,9 +138,8 @@ export default function CatalogPage() {
           <button onClick={() => setOpenModal("genres")} className={fBtn(selectedGenres.length > 0)}>Genres {selectedGenres.length > 0 && `(${selectedGenres.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
           <button onClick={() => setOpenModal("subgenres")} className={fBtn(selectedSubgenres.length > 0)}>Subgenres {selectedSubgenres.length > 0 && `(${selectedSubgenres.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
           <button onClick={() => setOpenModal("fits")} className={fBtn(selectedFits.length > 0)}>Fit {selectedFits.length > 0 && `(${selectedFits.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
-          <button onClick={() => setOpenModal("sizes")} className={fBtn(selectedSizes.length > 0)}>Size {selectedSizes.length > 0 && `(${selectedSizes.length})`} <ChevronDown className="h-4 w-4 opacity-70" /></button>
           {hasActiveFilters && (
-            <button onClick={() => { setSearch(""); setSelectedBands([]); setSelectedCats([]); setSelectedSubcats([]); setSelectedGenres([]); setSelectedSubgenres([]); setSelectedFits([]); setSelectedSizes([]); setPage(0); }} className="rounded-lg bg-yellow-400 px-2.5 py-1 text-xs font-black text-zinc-950 hover:bg-yellow-300">Reset all</button>
+            <button onClick={() => { setSearch(""); setSelectedBands([]); setSelectedCats([]); setSelectedSubcats([]); setSelectedGenres([]); setSelectedSubgenres([]); setSelectedFits([]); setPage(0); }} className="rounded-lg bg-yellow-400 px-2.5 py-1 text-xs font-black text-zinc-950 hover:bg-yellow-300">Reset all</button>
           )}
         </div>
       </div>
@@ -146,52 +158,24 @@ export default function CatalogPage() {
                   <div>
                     <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-white">
                       {p.image_1 ? <img referrerPolicy="no-referrer" src={p.image_1} alt={p.title} loading="lazy" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" /> : <div className="flex h-full w-full items-center justify-center bg-zinc-50 text-xs text-zinc-400">No Image</div>}
-                      {(p.subcategory || p.category) && (
-                        <span className="absolute left-2 top-2 rounded bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
-                          {p.subcategory || p.category}
-                        </span>
-                      )}
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          toggleItem(p);
-                        }}
-                        title={inWish ? "Remove from Wishlist" : "Add to Wishlist"}
-                        className={`absolute right-2 top-2 rounded-full border p-1.5 shadow-sm transition ${
-                          inWish
-                            ? "border-zinc-950 bg-zinc-950 text-yellow-400"
-                            : "border-zinc-300 bg-white/95 text-zinc-950 hover:border-zinc-950"
-                        }`}
-                      >
-                        <Heart
-                          className={`h-3.5 w-3.5 ${
-                            inWish ? "fill-yellow-400 text-yellow-400" : "fill-zinc-950 text-zinc-950"
-                          }`}
-                        />
+                      {(p.subcategory || p.category) && <span className="absolute left-2 top-2 rounded bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold uppercase text-white">{p.subcategory || p.category}</span>}
+                      <button onClick={(e) => { e.stopPropagation(); toggleItem(p); }} title={inWish ? "Remove from Wishlist" : "Add to Wishlist"} className={`absolute right-2 top-2 rounded-full border p-1.5 shadow-sm transition ${inWish ? "border-zinc-950 bg-zinc-950 text-yellow-400" : "border-zinc-300 bg-white/95 text-zinc-950 hover:border-zinc-950"}`}>
+                        <Heart className={`h-3.5 w-3.5 ${inWish ? "fill-yellow-400 text-yellow-400" : "fill-zinc-950 text-zinc-950"}`} />
                       </button>
                     </div>
                     <div className="mt-3">
-                      <p className="truncate text-base font-black uppercase tracking-wide text-red-600 sm:text-lg">
-                        {p.artist || "Official Merch"}
-                      </p>
+                      <p className="truncate text-base font-black uppercase tracking-wide text-red-600 sm:text-lg">{p.artist || "Official Merch"}</p>
                       <h2 className="mt-0.5 line-clamp-2 text-sm font-medium text-zinc-700">{p.title}</h2>
                     </div>
                   </div>
                   <div className="mt-3 border-t border-zinc-100 pt-2.5">
-                    {p.price ? (
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-base font-black text-zinc-950">{Number(p.price).toFixed(2)} €</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-zinc-500">Order / Inquiry</span>
+                      <div className="flex items-center gap-1.5">
                         <button onClick={(e) => openQuickWa(e, p)} title="Order via WhatsApp" className="rounded-full bg-emerald-50 p-1.5 text-emerald-600 transition hover:bg-emerald-600 hover:text-white"><WhatsAppIcon className="h-3.5 w-3.5" /></button>
+                        <a href={getInstagramUrl()} onClick={(e) => e.stopPropagation()} target="_blank" rel="noopener noreferrer" className="rounded-full bg-pink-50 p-1.5 text-pink-600 transition hover:bg-pink-600 hover:text-white"><InstagramIcon className="h-3.5 w-3.5" /></a>
                       </div>
-                    ) : (
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-zinc-500">Price on request</span>
-                        <div className="flex items-center gap-1.5">
-                          <button onClick={(e) => openQuickWa(e, p)} title="Order via WhatsApp" className="rounded-full bg-emerald-50 p-1.5 text-emerald-600 transition hover:bg-emerald-600 hover:text-white"><WhatsAppIcon className="h-3.5 w-3.5" /></button>
-                          <a href={getInstagramUrl()} onClick={(e) => e.stopPropagation()} target="_blank" rel="noopener noreferrer" className="rounded-full bg-pink-50 p-1.5 text-pink-600 transition hover:bg-pink-600 hover:text-white"><InstagramIcon className="h-3.5 w-3.5" /></a>
-                        </div>
-                      </div>
-                    )}
+                    </div>
                   </div>
                 </div>
               );
@@ -238,21 +222,18 @@ export default function CatalogPage() {
                   <button onClick={() => setWaQty((q) => q + 1)} className="px-3.5 py-1 text-sm font-bold">+</button>
                 </div>
               </div>
-              <a href={getWhatsAppUrl(msg)} target="_blank" rel="noopener noreferrer" onClick={() => setWaQuick(null)} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-700">
-                <WhatsAppIcon /> Send via WhatsApp
-              </a>
+              <a href={getWhatsAppUrl(msg)} target="_blank" rel="noopener noreferrer" onClick={() => setWaQuick(null)} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-700"><WhatsAppIcon /> Send via WhatsApp</a>
             </div>
           </div>
         );
       })()}
 
       <FilterModal isOpen={openModal === "bands"} title="Bands" options={bands} selected={selectedBands} searchable={true} showAlphabet={true} showTiers={true} onConfirm={(vals) => { setSelectedBands(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
-      <FilterModal isOpen={openModal === "categories"} title="Categories" options={MAIN_CATEGORIES} selected={selectedCats} searchable={false} onConfirm={(vals) => { setSelectedCats(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
-      <FilterModal isOpen={openModal === "subcategories"} title="Subcategories" options={SUBCATEGORY_OPTIONS} selected={selectedSubcats} searchable={true} tabs={["ALL", ...MAIN_CATEGORIES]} onConfirm={(vals) => { setSelectedSubcats(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
-      <FilterModal isOpen={openModal === "genres"} title="Genres" options={SORTED_GENRES} selected={selectedGenres} searchable={false} onConfirm={(vals) => { setSelectedGenres(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
-      <FilterModal isOpen={openModal === "subgenres"} title="Subgenres" options={SORTED_SUBGENRES} selected={selectedSubgenres} searchable={true} tabs={["ALL", ...SORTED_GENRES]} onConfirm={(vals) => { setSelectedSubgenres(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
-      <FilterModal isOpen={openModal === "fits"} title="Fit" options={FITS} selected={selectedFits} searchable={false} onConfirm={(vals) => { setSelectedFits(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
-      <FilterModal isOpen={openModal === "sizes"} title="Size" options={SIZES} selected={selectedSizes} searchable={false} onConfirm={(vals) => { setSelectedSizes(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
+      <FilterModal isOpen={openModal === "categories"} title="Categories" options={availCats} selected={selectedCats} searchable={false} onConfirm={(vals) => { setSelectedCats(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
+      <FilterModal isOpen={openModal === "subcategories"} title="Subcategories" options={availSubcats} selected={selectedSubcats} searchable={true} tabs={["ALL", ...availCats]} onConfirm={(vals) => { setSelectedSubcats(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
+      <FilterModal isOpen={openModal === "genres"} title="Genres" options={availGenres} selected={selectedGenres} searchable={false} onConfirm={(vals) => { setSelectedGenres(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
+      <FilterModal isOpen={openModal === "subgenres"} title="Subgenres" options={availSubgenres} selected={selectedSubgenres} searchable={true} tabs={["ALL", ...availGenres]} onConfirm={(vals) => { setSelectedSubgenres(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
+      <FilterModal isOpen={openModal === "fits"} title="Fit" options={availFits} selected={selectedFits} searchable={false} onConfirm={(vals) => { setSelectedFits(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
     </div>
   );
 }
