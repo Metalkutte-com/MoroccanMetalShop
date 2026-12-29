@@ -21,7 +21,7 @@ const FITS = ["Kids", "Men", "Unisex", "Women"];
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL"];
 
 export default function CatalogPage() {
-  const { items: wishItems, addItem, toggleItem } = useWishlist();
+  const { items: wishItems, toggleItem } = useWishlist();
   const [products, setProducts] = useState([]);
   const [bands, setBands] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -102,50 +102,6 @@ export default function CatalogPage() {
     };
   }, [search, selectedBands, selectedCats, selectedSubcats, selectedGenres, selectedSubgenres, selectedFits, selectedSizes, page]);
 
-  useEffect(() => {
-    setLoading(true);
-    let q = supabase
-      .from("public_products")
-      .select("*", { count: "exact" })
-      .order("id", { ascending: false })
-      .range(page * PER_PAGE, (page + 1) * PER_PAGE - 1);
-
-    const andFilters = [];
-
-    if (search.trim()) {
-      const s = search.trim();
-      andFilters.push(`or(artist.ilike.%${s}%,title.ilike.%${s}%)`);
-    }
-    if (selectedBands.length > 0) q = q.in("artist", selectedBands);
-    if (selectedCats.length > 0) q = q.in("category", selectedCats);
-    if (selectedSubcats.length > 0) q = q.in("subcategory", selectedSubcats);
-    if (selectedGenres.length > 0) q = q.in("genre", selectedGenres);
-    if (selectedSubgenres.length > 0) q = q.in("subgenre", selectedSubgenres);
-
-    if (selectedFits.length > 0) {
-      const fitParts = selectedFits.map((f) =>
-        f === "Men" ? `gender.eq.Men,gender.eq.Men, Unisex` : `gender.eq.${f}`
-      );
-      andFilters.push(`or(${fitParts.join(",")})`);
-    }
-
-    if (selectedSizes.length > 0) {
-      const sizeParts = selectedSizes.map((s) => `sizes.ilike.%${s}%`);
-      andFilters.push(`or(${sizeParts.join(",")})`);
-    }
-
-    if (andFilters.length > 0) {
-      q = q.and(andFilters.join(","));
-    }
-
-
-    q.then(({ data, count }) => {
-      setProducts(data || []);
-      setTotal(count || 0);
-      setLoading(false);
-    });
-  }, [search, selectedBands, selectedCats, selectedSubcats, selectedGenres, selectedSubgenres, selectedFits, selectedSizes, page]);
-
   const openQuickWa = (e, prod) => {
     e.stopPropagation();
     const list = prod.sizes ? String(prod.sizes).split(",").map((s) => s.trim()).filter(Boolean) : [];
@@ -191,32 +147,33 @@ export default function CatalogPage() {
                     <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-white">
                       {p.image_1 ? <img referrerPolicy="no-referrer" src={p.image_1} alt={p.title} loading="lazy" className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105" /> : <div className="flex h-full w-full items-center justify-center bg-zinc-50 text-xs text-zinc-400">No Image</div>}
                       {(p.subcategory || p.category) && (
-                      <span className="absolute left-2 top-2 rounded bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
-                        {p.subcategory || p.category}
-                      </span>
-                    )}
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      toggleItem(p);
-                    }}
-                    title={inWish ? "Remove from Wishlist" : "Add to Wishlist"}
-                    className={`absolute right-2 top-2 rounded-full border p-1.5 shadow-sm transition ${
-                      inWish
-                        ? "border-zinc-950 bg-zinc-950 text-yellow-400"
-                        : "border-zinc-300 bg-white/95 text-zinc-950 hover:border-zinc-950"
-                    }`}
-                  >
-                    <Heart
-                      className={`h-3.5 w-3.5 ${
-                        inWish ? "fill-yellow-400 text-yellow-400" : "fill-zinc-950 text-zinc-950"
-                      }`}
-                    />
-                  </button>
+                        <span className="absolute left-2 top-2 rounded bg-zinc-900/90 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                          {p.subcategory || p.category}
+                        </span>
+                      )}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleItem(p);
+                        }}
+                        title={inWish ? "Remove from Wishlist" : "Add to Wishlist"}
+                        className={`absolute right-2 top-2 rounded-full border p-1.5 shadow-sm transition ${
+                          inWish
+                            ? "border-zinc-950 bg-zinc-950 text-yellow-400"
+                            : "border-zinc-300 bg-white/95 text-zinc-950 hover:border-zinc-950"
+                        }`}
+                      >
+                        <Heart
+                          className={`h-3.5 w-3.5 ${
+                            inWish ? "fill-yellow-400 text-yellow-400" : "fill-zinc-950 text-zinc-950"
+                          }`}
+                        />
+                      </button>
+                    </div>
                     <div className="mt-3">
-                    <p className="truncate text-base font-black uppercase tracking-wide text-red-600 sm:text-lg">
-                      {p.artist || "Official Merch"}
-                    </p>
+                      <p className="truncate text-base font-black uppercase tracking-wide text-red-600 sm:text-lg">
+                        {p.artist || "Official Merch"}
+                      </p>
                       <h2 className="mt-0.5 line-clamp-2 text-sm font-medium text-zinc-700">{p.title}</h2>
                     </div>
                   </div>
@@ -237,7 +194,6 @@ export default function CatalogPage() {
                     )}
                   </div>
                 </div>
-              </div>
               );
             })}
           </div>
@@ -262,7 +218,7 @@ export default function CatalogPage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onClick={() => setWaQuick(null)}>
             <div className="relative w-full max-w-md rounded-2xl border border-zinc-800 bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
               <button onClick={() => setWaQuick(null)} className="absolute right-4 top-4 rounded-full bg-zinc-950 p-1.5 text-yellow-400"><X className="h-4 w-4" /></button>
-              <p className="text-lg font-black uppercase text-zinc-950">{waQuick.artist}</p>
+              <p className="text-lg font-black uppercase text-red-600">{waQuick.artist}</p>
               <p className="text-sm font-bold text-zinc-700">{waQuick.title}</p>
               {qSizes.length > 0 && (
                 <div className="mt-4">
