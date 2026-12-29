@@ -21,7 +21,7 @@ const FITS = ["Kids", "Men", "Unisex", "Women"];
 const SIZES = ["XS", "S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL"];
 
 export default function CatalogPage() {
-  const { items: wishItems, addItem } = useWishlist();
+  const { items: wishItems, addItem, toggleItem } = useWishlist();
   const [products, setProducts] = useState([]);
   const [bands, setBands] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -133,10 +133,24 @@ export default function CatalogPage() {
                         {p.subcategory || p.category}
                       </span>
                     )}
-                      <button onClick={(e) => { e.stopPropagation(); addItem(p); }} title="Add to Wishlist" className={`absolute right-2 top-2 rounded-full border p-1.5 shadow-sm transition ${inWish ? "border-zinc-950 bg-zinc-950 text-yellow-400" : "border-zinc-300 bg-white/95 text-zinc-950 hover:border-zinc-950"}`}>
-                        <Heart className={`h-3.5 w-3.5 ${inWish ? "fill-yellow-400 text-yellow-400" : "fill-zinc-950 text-zinc-950"}`} />
-                      </button>
-                    </div>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleItem(p);
+                    }}
+                    title={inWish ? "Remove from Wishlist" : "Add to Wishlist"}
+                    className={`absolute right-2 top-2 rounded-full border p-1.5 shadow-sm transition ${
+                      inWish
+                        ? "border-zinc-950 bg-zinc-950 text-yellow-400"
+                        : "border-zinc-300 bg-white/95 text-zinc-950 hover:border-zinc-950"
+                    }`}
+                  >
+                    <Heart
+                      className={`h-3.5 w-3.5 ${
+                        inWish ? "fill-yellow-400 text-yellow-400" : "fill-zinc-950 text-zinc-950"
+                      }`}
+                    />
+                  </button>
                     <div className="mt-3">
                     <p className="truncate text-base font-black uppercase tracking-wide text-red-600 sm:text-lg">
                       {p.artist || "Official Merch"}
