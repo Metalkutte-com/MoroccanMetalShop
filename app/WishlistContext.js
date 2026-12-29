@@ -51,6 +51,15 @@ export function WishlistProvider({ children }) {
     });
   };
 
+  const toggleItem = (product) => {
+    const exists = items.some((i) => i.id === product.id);
+    if (exists) {
+      setItems((prev) => prev.filter((i) => i.id !== product.id));
+    } else {
+      addItem(product);
+    }
+  };
+
   const addAnotherSize = (item) => {
     const unused = (item.availableSizes || []).find(
       (sz) => !items.some((x) => x.id === item.id && x.size === sz)
@@ -86,13 +95,8 @@ export function WishlistProvider({ children }) {
     });
   };
 
-  const toggleItem = (product) => {
-    const exists = items.some((i) => i.id === product.id);
-    if (exists) {
-      setItems((prev) => prev.filter((i) => i.id !== product.id));
-    } else {
-      addItem(product);
-    }
+  const removeItem = (key) => {
+    setItems((prev) => prev.filter((i) => i.key !== key));
   };
 
   const buildOrderMessage = (list = items) => {
