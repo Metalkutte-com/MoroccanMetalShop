@@ -52,7 +52,7 @@ export default function Header({ search, setSearch, setPage }) {
           >
             MOROCCAN METAL SHOP
           </span>
-          <span className="mt-1.5 text-xs font-extrabold uppercase tracking-[0.2em] text-zinc-200 sm:text-sm">
+          <span className="mt-1.5 text-xs font-medium uppercase tracking-[0.2em] text-zinc-300">
             Spin It. Wear It. Live It.
           </span>
         </a>
@@ -83,7 +83,7 @@ export default function Header({ search, setSearch, setPage }) {
               </button>
             )}
           </div>
-          <span className="mt-1.5 text-center text-xs font-bold uppercase tracking-[0.18em] text-yellow-400 sm:text-sm">
+          <span className="mt-1.5 text-center text-xs font-medium uppercase tracking-[0.18em] text-yellow-400">
             100% Official Band Merchandise
           </span>
         </div>
