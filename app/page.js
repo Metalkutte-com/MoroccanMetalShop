@@ -46,9 +46,13 @@ export default function CatalogPage() {
   const [waSize, setWaSize] = useState("");
   const [waQty, setWaQty] = useState(1);
 
+  const [igQuick, setIgQuick] = useState(null);
+  const [igSize, setIgSize] = useState("");
+  const [igQty, setIgQty] = useState(1);
+  const [igCopied, setIgCopied] = useState(false);
+
   const PER_PAGE = 48;
 
-  // 1. Dynamische Filter-Facetten laden (verknüpft alle Filter miteinander)
   useEffect(() => {
     let active = true;
     supabase
@@ -88,7 +92,6 @@ export default function CatalogPage() {
     return () => { active = false; };
   }, [search, selectedBands, selectedCats, selectedSubcats, selectedGenres, selectedSubgenres, selectedFits]);
 
-  // 2. Gefilterte Produkte laden
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -121,6 +124,15 @@ export default function CatalogPage() {
     setWaQuick(prod);
     setWaSize(list[0] || "");
     setWaQty(1);
+  };
+
+  const openQuickIg = (e, prod) => {
+    e.stopPropagation();
+    const list = prod.sizes ? String(prod.sizes).split(",").map((s) => s.trim()).filter(Boolean) : [];
+    setIgQuick(prod);
+    setIgSize(list[0] || "");
+    setIgQty(1);
+    setIgCopied(false);
   };
 
   const hasActiveFilters = search || selectedBands.length > 0 || selectedCats.length > 0 || selectedSubcats.length > 0 || selectedGenres.length > 0 || selectedSubgenres.length > 0 || selectedFits.length > 0;
@@ -173,7 +185,7 @@ export default function CatalogPage() {
                       <span className="text-xs font-semibold text-zinc-500">Order / Inquiry</span>
                       <div className="flex items-center gap-1.5">
                         <button onClick={(e) => openQuickWa(e, p)} title="Order via WhatsApp" className="rounded-full bg-emerald-50 p-1.5 text-emerald-600 transition hover:bg-emerald-600 hover:text-white"><WhatsAppIcon className="h-3.5 w-3.5" /></button>
-                        <a href={getInstagramUrl()} onClick={(e) => e.stopPropagation()} target="_blank" rel="noopener noreferrer" className="rounded-full bg-pink-50 p-1.5 text-pink-600 transition hover:bg-pink-600 hover:text-white"><InstagramIcon className="h-3.5 w-3.5" /></a>
+                        <button onClick={(e) => openQuickIg(e, p)} title="Order via Instagram" className="rounded-full bg-pink-50 p-1.5 text-pink-600 transition hover:bg-pink-600 hover:text-white"><InstagramIcon className="h-3.5 w-3.5" /></button>
                       </div>
                     </div>
                   </div>
@@ -223,6 +235,65 @@ export default function CatalogPage() {
                 </div>
               </div>
               <a href={getWhatsAppUrl(msg)} target="_blank" rel="noopener noreferrer" onClick={() => setWaQuick(null)} className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-700"><WhatsAppIcon /> Send via WhatsApp</a>
+            </div>
+          </div>
+        );
+      })()}
+
+          {igQuick && (() => {
+        const qSizes = igQuick.sizes ? String(igQuick.sizes).split(",").map((s) => s.trim()).filter(Boolean) : [];
+        const msg = `Hi Moroccan Metal Shop, I'm interested in:\n${igQty}x ${igQuick.artist} - ${igQuick.title}${igSize ? ` - Size: ${igSize}` : ""}${igQuick.product_code ? ` (${igQuick.product_code})` : ""}`;
+        const handleIgCopy = async () => {
+          try {
+            await navigator.clipboard.writeText(msg);
+            setIgCopied(true);
+            setTimeout(() => { setIgCopied(false); setIgQuick(null); }, 1200);
+          } catch {}
+        };
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onClick={() => setIgQuick(null)}>
+            <div className="relative w-full max-w-md rounded-2xl border border-zinc-800 bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+              <button onClick={() => setIgQuick(null)} className="absolute right-4 top-4 rounded-full bg-zinc-950 p-1.5 text-yellow-400">
+                <X className="h-4 w-4" />
+              </button>
+              <p className="text-lg font-black uppercase text-red-600">{igQuick.artist}</p>
+              <p className="text-sm font-bold text-zinc-700">{igQuick.title}</p>
+              {qSizes.length > 0 && (
+                <div className="mt-4">
+                  <p className="text-xs font-bold uppercase text-zinc-500">Available Size</p>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {qSizes.map((sz) => (
+                      <button
+                        key={sz}
+                        onClick={() => setIgSize(sz)}
+                        className={`rounded-md border px-3 py-1 text-xs font-bold ${igSize === sz ? "border-zinc-950 bg-zinc-950 text-yellow-400" : "border-zinc-300 bg-white text-zinc-800"}`}
+                      >
+                        {sz}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div className="mt-4">
+                <p className="text-xs font-bold uppercase text-zinc-500">Quantity</p>
+                <div className="mt-1.5 inline-flex items-center rounded-lg border border-zinc-300">
+                  <button onClick={() => setIgQty((q) => Math.max(1, q - 1))} className="px-3.5 py-1 text-sm font-bold">−</button>
+                  <span className="px-4 text-sm font-black">{igQty}</span>
+                  <button onClick={() => setIgQty((q) => q + 1)} className="px-3.5 py-1 text-sm font-bold">+</button>
+                </div>
+              </div>
+              <a
+                href={getInstagramUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={handleIgCopy}
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 px-4 py-3 text-sm font-bold text-white hover:opacity-90"
+              >
+                <InstagramIcon /> {igCopied ? "Copied! Opening Instagram..." : "Copy Message & Open Instagram"}
+              </a>
+              <p className="mt-2 text-center text-[11px] text-zinc-500">
+                Order text is copied automatically — just paste it in our Instagram DM.
+              </p>
             </div>
           </div>
         );
