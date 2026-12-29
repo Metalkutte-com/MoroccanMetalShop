@@ -57,22 +57,23 @@ export default function Header({ search, setSearch, setPage }) {
         </a>
 
         <div className="relative w-full max-w-md">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
           <input
             type="text"
-            value={search}
+            value={search || ""}
             onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(0);
+              if (typeof setSearch === "function") setSearch(e.target.value);
+              if (typeof setPage === "function") setPage(0);
             }}
             placeholder="Search band, album, shirt, patch..."
             className="w-full rounded-full border border-zinc-700 bg-zinc-900 py-2 pl-10 pr-9 text-sm text-white placeholder-zinc-400 focus:border-yellow-400 focus:outline-none"
           />
           {search && (
             <button
+              type="button"
               onClick={() => {
-                setSearch("");
-                setPage(0);
+                if (typeof setSearch === "function") setSearch("");
+                if (typeof setPage === "function") setPage(0);
               }}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
             >
