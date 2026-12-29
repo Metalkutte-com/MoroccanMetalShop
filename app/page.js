@@ -45,18 +45,30 @@ export default function CatalogPage() {
   const PER_PAGE = 48;
 
   useEffect(() => {
-    supabase.rpc("get_band_counts").then(({ data }) => {
-      if (data) {
-        setBands(
+    async function loadAllBands() {
+      let all = [];
+      let from = 0;
+      const step = 1000;
+      while (true) {
+        const { data } = await supabase
+          .rpc("get_band_counts")
+          .range(from, from + step - 1);
+        if (!data || data.length === 0) break;
+        all = all.concat(
           data.map((d) => ({
             value: d.artist,
             count: d.item_count,
             tier: d.band_tier || "UNDERGROUND"
           }))
         );
+        if (data.length < step) break;
+        from += step;
       }
-    });
+      setBands(all);
+    }
+    loadAllBands();
   }, []);
+
 
   useEffect(() => {
     setLoading(true);
