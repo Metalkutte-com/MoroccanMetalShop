@@ -68,10 +68,11 @@ export default function CatalogPage() {
   }, []);
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
     supabase
       .rpc("search_products", {
-        p_search: search.trim(),
+        p_search: String(search || "").trim(),
         p_bands: selectedBands.length > 0 ? selectedBands : null,
         p_cats: selectedCats.length > 0 ? selectedCats : null,
         p_subcats: selectedSubcats.length > 0 ? selectedSubcats : null,
@@ -83,12 +84,29 @@ export default function CatalogPage() {
         p_offset: page * PER_PAGE
       })
       .then(({ data, error }) => {
-        if (error) console.error("Search error:", error);
-        const rows = data || [];
-        setProducts(rows);
-        setTotal(rows.length > 0 ? Number(rows[0].total_count) : 0);
+        if (!active) return;
+        if (error) {
+          console.error("Search RPC error:", error);
+          setProducts([]);
+          setTotal(0);
+        } else {
+          const rows = Array.isArray(data) ? data : [];
+          setProducts(rows);
+          setTotal(rows.length > 0 ? Number(rows[0].total_count || rows.length) : 0);
+        }
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!active) return;
+        console.error("Search fetch exception:", err);
+        setProducts([]);
+        setTotal(0);
         setLoading(false);
       });
+
+    return () => {
+      active = false;
+    };
   }, [search, selectedBands, selectedCats, selectedSubcats, selectedGenres, selectedSubgenres, selectedFits, selectedSizes, page]);
 
   useEffect(() => {
