@@ -95,13 +95,6 @@ export default function CatalogPage() {
           setTotal(rows.length > 0 ? Number(rows[0].total_count || rows.length) : 0);
         }
         setLoading(false);
-      })
-      .catch((err) => {
-        if (!active) return;
-        console.error("Search fetch exception:", err);
-        setProducts([]);
-        setTotal(0);
-        setLoading(false);
       });
 
     return () => {
