@@ -73,13 +73,25 @@ export default function CatalogPage() {
         setAvailCats(MAIN_CATEGORIES.filter((c) => cSet.has(c) || selectedCats.includes(c)));
 
         const scSet = new Set(data.subcategories || []);
-        setAvailSubcats(SUBCATEGORY_OPTIONS.filter((s) => scSet.has(s.value) || selectedSubcats.includes(s.value)));
+        setAvailSubcats(
+          SUBCATEGORY_OPTIONS.filter((s) => {
+            const parentCat = s.tab || s.category || s.parent;
+            const catMatch = selectedCats.length === 0 || (parentCat && selectedCats.includes(parentCat));
+            return (scSet.has(s.value) && catMatch) || selectedSubcats.includes(s.value);
+          })
+        );
 
         const gSet = new Set(data.genres || []);
         setAvailGenres(ALL_GENRES.filter((g) => gSet.has(g) || selectedGenres.includes(g)));
 
         const sgSet = new Set(data.subgenres || []);
-        setAvailSubgenres(ALL_SUBGENRES.filter((sg) => sgSet.has(sg.value) || selectedSubgenres.includes(sg.value)));
+        setAvailSubgenres(
+          ALL_SUBGENRES.filter((sg) => {
+            const parentGenre = sg.tab || sg.genre || sg.parent;
+            const genreMatch = selectedGenres.length === 0 || (parentGenre && selectedGenres.includes(parentGenre));
+            return (sgSet.has(sg.value) && genreMatch) || selectedSubgenres.includes(sg.value);
+          })
+        );
 
         const fRaw = data.fits || [];
         const fSet = new Set(fRaw);
@@ -241,7 +253,7 @@ export default function CatalogPage() {
         );
       })()}
 
-            {igQuick && (() => {
+      {igQuick && (() => {
         const qSizes = igQuick.sizes ? String(igQuick.sizes).split(",").map((s) => s.trim()).filter(Boolean) : [];
         const subText = (igQuick.subcategory || igQuick.category) ? ` [${igQuick.subcategory || igQuick.category}]` : "";
         const msg = `Hi Moroccan Metal Shop, I'm interested in:\n${igQty}x ${igQuick.artist} - ${igQuick.title}${subText}${igSize ? ` - Size: ${igSize}` : ""}${igQuick.product_code ? ` (${igQuick.product_code})` : ""}`;
@@ -302,9 +314,9 @@ export default function CatalogPage() {
       })()}
 
       <FilterModal isOpen={openModal === "bands"} title="Bands" options={bands} selected={selectedBands} searchable={true} showAlphabet={true} showTiers={true} onConfirm={(vals) => { setSelectedBands(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
-      <FilterModal isOpen={openModal === "categories"} title="Categories" options={availCats} selected={selectedCats} searchable={false} onConfirm={(vals) => { setSelectedCats(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
+      <FilterModal isOpen={openModal === "categories"} title="Categories" options={availCats} selected={selectedCats} searchable={false} onConfirm={(vals) => { setSelectedCats(vals); setSelectedSubcats([]); setPage(0); }} onClose={() => setOpenModal(null)} />
       <FilterModal isOpen={openModal === "subcategories"} title="Subcategories" options={availSubcats} selected={selectedSubcats} searchable={true} tabs={["ALL", ...availCats]} onConfirm={(vals) => { setSelectedSubcats(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
-      <FilterModal isOpen={openModal === "genres"} title="Genres" options={availGenres} selected={selectedGenres} searchable={false} onConfirm={(vals) => { setSelectedGenres(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
+      <FilterModal isOpen={openModal === "genres"} title="Genres" options={availGenres} selected={selectedGenres} searchable={false} onConfirm={(vals) => { setSelectedGenres(vals); setSelectedSubgenres([]); setPage(0); }} onClose={() => setOpenModal(null)} />
       <FilterModal isOpen={openModal === "subgenres"} title="Subgenres" options={availSubgenres} selected={selectedSubgenres} searchable={true} tabs={["ALL", ...availGenres]} onConfirm={(vals) => { setSelectedSubgenres(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
       <FilterModal isOpen={openModal === "fits"} title="Fit" options={availFits} selected={selectedFits} searchable={false} onConfirm={(vals) => { setSelectedFits(vals); setPage(0); }} onClose={() => setOpenModal(null)} />
     </div>
