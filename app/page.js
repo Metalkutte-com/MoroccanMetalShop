@@ -209,7 +209,8 @@ export default function CatalogPage() {
 
       {waQuick && (() => {
         const qSizes = waQuick.sizes ? String(waQuick.sizes).split(",").map((s) => s.trim()).filter(Boolean) : [];
-        const msg = `Hi Moroccan Metal Shop, I'm interested in:\n${waQty}x ${waQuick.artist} - ${waQuick.title}${waSize ? ` - Size: ${waSize}` : ""}${waQuick.product_code ? ` (${waQuick.product_code})` : ""}`;
+        const subText = (waQuick.subcategory || waQuick.category) ? ` [${waQuick.subcategory || waQuick.category}]` : "";
+        const msg = `Hi Moroccan Metal Shop, I'm interested in:\n${waQty}x ${waQuick.artist} - ${waQuick.title}${subText}${waSize ? ` - Size: ${waSize}` : ""}${waQuick.product_code ? ` (${waQuick.product_code})` : ""}`;
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" onClick={() => setWaQuick(null)}>
             <div className="relative w-full max-w-md rounded-2xl border border-zinc-800 bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
@@ -240,9 +241,10 @@ export default function CatalogPage() {
         );
       })()}
 
-          {igQuick && (() => {
+            {igQuick && (() => {
         const qSizes = igQuick.sizes ? String(igQuick.sizes).split(",").map((s) => s.trim()).filter(Boolean) : [];
-        const msg = `Hi Moroccan Metal Shop, I'm interested in:\n${igQty}x ${igQuick.artist} - ${igQuick.title}${igSize ? ` - Size: ${igSize}` : ""}${igQuick.product_code ? ` (${igQuick.product_code})` : ""}`;
+        const subText = (igQuick.subcategory || igQuick.category) ? ` [${igQuick.subcategory || igQuick.category}]` : "";
+        const msg = `Hi Moroccan Metal Shop, I'm interested in:\n${igQty}x ${igQuick.artist} - ${igQuick.title}${subText}${igSize ? ` - Size: ${igSize}` : ""}${igQuick.product_code ? ` (${igQuick.product_code})` : ""}`;
         const handleIgCopy = async () => {
           try {
             await navigator.clipboard.writeText(msg);
