@@ -42,6 +42,7 @@ export function WishlistProvider({ children }) {
           product_code: product.product_code || "",
           artist: product.artist || "",
           title: product.title || "",
+          subcategory: product.subcategory || product.category || "",
           image_1: product.image_1 || "",
           availableSizes: sizeList,
           size: chosenSize,
@@ -103,9 +104,10 @@ export function WishlistProvider({ children }) {
     if (!list || list.length === 0) return "";
     const lines = list
       .map((item) => {
+        const subPart = item.subcategory ? ` [${item.subcategory}]` : "";
         const sizePart = item.size ? ` - Size: ${item.size}` : "";
         const idPart = item.product_code ? ` (${item.product_code})` : "";
-        return `${item.quantity}x ${item.artist} - ${item.title}${sizePart}${idPart}`;
+        return `• ${item.quantity}x ${item.artist} - ${item.title}${subPart}${sizePart}${idPart}`;
       })
       .join("\n");
     return `Hi Moroccan Metal Shop, I'm interested in:\n${lines}`;
