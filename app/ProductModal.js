@@ -36,9 +36,10 @@ export default function ProductModal({ product, onClose }) {
     setPos({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
   };
 
+  const subText = (product.subcategory || product.category) ? ` [${product.subcategory || product.category}]` : "";
   const sizeText = selectedSize ? ` - Size: ${selectedSize}` : "";
   const idText = product.product_code ? ` (${product.product_code})` : "";
-  const orderMsg = `Hi Moroccan Metal Shop, I'm interested in:\n${quantity}x ${product.artist} - ${product.title}${sizeText}${idText}`;
+  const orderMsg = `Hi Moroccan Metal Shop, I'm interested in:\n${quantity}x ${product.artist} - ${product.title}${subText}${sizeText}${idText}`;
 
   const handleCopyMessage = async () => {
     try {
@@ -79,7 +80,6 @@ export default function ProductModal({ product, onClose }) {
           <div>
             <p className="text-2xl font-black uppercase tracking-wide text-red-600 sm:text-3xl">{product.artist}</p>
             <h2 className="mt-1 text-xl font-bold text-zinc-900">{product.title}</h2>
-            {product.price && <p className="mt-2 text-2xl font-black text-zinc-950">{Number(product.price).toFixed(2)} €</p>}
 
             <div className="mt-5 space-y-4">
               {sizeList.length > 0 && (
@@ -128,7 +128,6 @@ export default function ProductModal({ product, onClose }) {
               {product.gender && <div className="flex justify-between"><span className="text-zinc-500">Fit:</span><span className="font-bold">{product.gender}</span></div>}
               {product.genre && <div className="flex justify-between"><span className="text-zinc-500">Genre:</span><span className="font-bold">{product.genre}</span></div>}
               {product.subgenre && <div className="flex justify-between"><span className="text-zinc-500">Subgenre:</span><span className="font-bold">{product.subgenre}</span></div>}
-              {product.color && <div className="flex justify-between"><span className="text-zinc-500">Color:</span><span className="font-bold">{product.color}</span></div>}
             </div>
 
             {product.description && (
