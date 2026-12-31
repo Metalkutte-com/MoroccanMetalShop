@@ -8,7 +8,7 @@ const supabase = createClient(
 );
 
 // 👇 HIER WIEDER DEIN PASSWORT EINTRAGEN:
-const MEIN_PASSWORT = "DEIN_PASSWORT_HIER";
+const MEIN_PASSWORT = "Illusion0123456+";
 
 export async function POST(req) {
   try {
