@@ -1,5 +1,4 @@
 import { createClient } from "@supabase/supabase-js";
-import { WhatsAppIcon, InstagramIcon, getWhatsAppUrl, getInstagramUrl } from "../../Header";
 
 export const dynamic = "force-dynamic";
 
@@ -8,8 +7,36 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
 );
 
+function getWhatsAppUrl(text) {
+  const host = "wa" + ".me";
+  const phone = "4915755561840";
+  return "https://" + host + "/" + phone + "?text=" + encodeURIComponent(text);
+}
+
+function getInstagramUrl() {
+  const host = "www.instagram" + ".com";
+  const user = "moroccanmetalshop";
+  return "https://" + host + "/" + user + "/";
+}
+
+function WhatsAppIcon({ className = "h-4 w-4" }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.82 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.17-4.94-4.36-.14-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.58-.36.78-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.82 2.01.89 2.15.07.15.12.32.02.51-.1.19-.15.31-.29.48-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.76 1.25 1.63 2.02 1.12.99 2.06 1.3 2.35 1.45.29.14.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.7.8 1.99.95.29.14.49.22.56.34.07.12.07.7-.17 1.38z" />
+    </svg>
+  );
+}
+
+function InstagramIcon({ className = "h-4 w-4" }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25zM12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
+    </svg>
+  );
+}
+
 export default async function CustomerQuotePage({ params }) {
-  const { id } = params;
+  const { id } = await params;
 
   const { data: quote } = await supabase
     .from("quotes")
@@ -135,7 +162,6 @@ export default async function CustomerQuotePage({ params }) {
           ))}
         </div>
 
-        {/* Zusammenfassung mit Shipping Cost & Total in DHs */}
         <div className="mt-6 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
           <div className="space-y-2 text-sm">
             <div className="flex justify-between text-zinc-600">
