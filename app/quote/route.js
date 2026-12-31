@@ -9,7 +9,7 @@ const supabase = createClient(
 export async function POST(req) {
   try {
     const { password, codes } = await req.json();
-    const expected = process.env.ADMIN_PASSWORD || "";
+    const expected = process.env.ADMIN_PASSWORD || process.env.NEXT_PUBLIC_ADMIN_PASSWORD || "";
 
     if (!expected || String(password || "").trim() !== expected.trim()) {
       return NextResponse.json({ error: "Wrong password." }, { status: 401 });
