@@ -1,12 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { createClient } from "@supabase/supabase-js";
 import { Search, Copy, Check, Lock, XCircle } from "lucide-react";
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL || "",
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
-);
 
 export default function QuoteToolPage() {
   const [password, setPassword] = useState("");
@@ -51,48 +45,54 @@ export default function QuoteToolPage() {
     }
 
     if (!pwd.trim()) {
-      setErrorMsg("Please enter your internal password first, then paste the message.");
+      setErrorMsg("Please enter your admin password first, then paste the message.");
       return;
     }
 
     const uniqueCodes = [...new Set(entries.map((e) => e.code))];
     setLoading(true);
 
-    const { data, error } = await supabase.rpc("get_internal_quotes", {
-      p_password: pwd,
-      p_codes: uniqueCodes
-    });
+    try {
+      const res = await fetch("/api/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: pwd, codes: uniqueCodes })
+      });
+      const json = await res.json();
 
-    if (error) {
-      setErrorMsg(error.message.includes("Unauthorized") ? "Wrong password." : error.message);
-      setLoading(false);
-      return;
+      if (!res.ok) {
+        setErrorMsg(json.error || "Wrong password.");
+        setLoading(false);
+        return;
+      }
+
+      setUnlocked(true);
+      const foundMap = new Map((json.items || []).map((d) => [String(d.product_code).toUpperCase(), d]));
+
+      const built = entries.map((entry) => {
+        const prod = foundMap.get(entry.code);
+        return {
+          code: entry.code,
+          found: Boolean(prod),
+          product: prod || {
+            artist: "Not Found",
+            title: entry.code,
+            subcategory: "",
+            image_1: "",
+            supplier: "-",
+            cost_price: "-"
+          },
+          qty: entry.qty,
+          size: entry.size,
+          sellPrice: "",
+          outOfStock: false
+        };
+      });
+
+      setItems(built);
+    } catch (err) {
+      setErrorMsg(err.message || "Connection error");
     }
-
-    setUnlocked(true);
-    const foundMap = new Map((data || []).map((d) => [d.product_code.toUpperCase(), d]));
-
-    const built = entries.map((entry) => {
-      const prod = foundMap.get(entry.code);
-      return {
-        code: entry.code,
-        found: Boolean(prod),
-        product: prod || {
-          artist: "Not Found",
-          title: entry.code,
-          subcategory: "",
-          image_1: "",
-          supplier: "-",
-          cost_price: "-"
-        },
-        qty: entry.qty,
-        size: entry.size,
-        sellPrice: "",
-        outOfStock: false
-      };
-    });
-
-    setItems(built);
     setLoading(false);
   };
 
