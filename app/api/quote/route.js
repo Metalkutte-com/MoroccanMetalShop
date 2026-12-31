@@ -6,12 +6,14 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ""
 );
 
+// 👇 HIER DEIN GEWÜNSCHTES PASSWORT EINTRAGEN:
+const MEIN_PASSWORT = "Illusion0123456+";
+
 export async function POST(req) {
   try {
     const { password, codes } = await req.json();
-    const expected = process.env.ADMIN_PASSWORD || process.env.NEXT_PUBLIC_ADMIN_PASSWORD || "";
 
-    if (!expected || String(password || "").trim() !== expected.trim()) {
+    if (!password || String(password).trim() !== MEIN_PASSWORT.trim()) {
       return NextResponse.json({ error: "Wrong password." }, { status: 401 });
     }
 
