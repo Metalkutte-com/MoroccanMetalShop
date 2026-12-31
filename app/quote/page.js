@@ -17,7 +17,6 @@ export default function QuoteToolPage() {
   const [items, setItems] = useState([]);
   const [copied, setCopied] = useState(false);
 
-  // Liest automatisch jede Zeile der Kunden-Nachricht (inkl. gleicher Artikel in 2 verschiedenen Größen!)
   const parseCustomerLines = (text) => {
     const lines = String(text || "")
       .split(/\r?\n/)
@@ -97,7 +96,6 @@ export default function QuoteToolPage() {
     setLoading(false);
   };
 
-  // Startet automatisch beim Einfügen/Ändern der Nachricht, sobald das Passwort eingegeben ist
   useEffect(() => {
     if (!rawInput.trim() || !password.trim()) return;
     const timer = setTimeout(() => {
@@ -142,3 +140,141 @@ export default function QuoteToolPage() {
       setTimeout(() => setCopied(false), 2500);
     } catch {}
   };
+  return (
+    <div className="min-h-screen bg-zinc-950 px-4 py-8 text-white">
+      <div className="mx-auto max-w-4xl">
+        <div className="mb-6 flex items-center justify-between border-b border-zinc-800 pb-4">
+          <div>
+            <h1 className="text-xl font-black uppercase tracking-wider text-yellow-400">
+              Moroccan Metal Shop — Internal Quote Tool
+            </h1>
+            <p className="text-xs text-zinc-400">
+              Paste the customer&apos;s WhatsApp/Instagram message or Product IDs below.
+            </p>
+          </div>
+          <a href="/" className="rounded-lg border border-zinc-700 px-3 py-1.5 text-xs font-bold text-zinc-300 hover:border-yellow-400">
+            ← Back to Shop
+          </a>
+        </div>
+
+        <form onSubmit={handleFetch} className="space-y-3 rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
+          {!unlocked && (
+            <div>
+              <label className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase text-zinc-400">
+                <Lock className="h-3.5 w-3.5 text-yellow-400" /> Internal Password
+              </label>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter internal password..."
+                className="w-full max-w-xs rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2 text-sm text-white focus:border-yellow-400 focus:outline-none"
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="mb-1 block text-xs font-bold uppercase text-zinc-400">
+              Customer Order Message or Product IDs
+            </label>
+            <textarea
+              rows={4}
+              value={rawInput}
+              onChange={(e) => setRawInput(e.target.value)}
+              placeholder="Paste the full WhatsApp/Instagram message here..."
+              className="w-full rounded-xl border border-zinc-700 bg-zinc-950 p-3 text-sm text-white placeholder-zinc-500 focus:border-yellow-400 focus:outline-none"
+            />
+          </div>
+
+          {errorMsg && <p className="text-xs font-bold text-red-400">{errorMsg}</p>}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-xl bg-yellow-400 px-5 py-2.5 text-sm font-black uppercase text-zinc-950 transition hover:bg-yellow-300 disabled:opacity-50"
+          >
+            <Search className="h-4 w-4" /> {loading ? "Loading..." : "Load Products"}
+          </button>
+        </form>
+
+        {items.length > 0 && (
+          <div className="mt-8 space-y-4">
+            {items.map((it, idx) => (
+              <div key={it.code + idx} className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 bg-zinc-950 px-4 py-2 text-xs">
+                  <span className="font-bold uppercase text-zinc-400">
+                    Supplier: <span className="text-yellow-400">{it.product.supplier || "N/A"}</span>
+                  </span>
+                  <span className="font-bold uppercase text-zinc-400">
+                    Cost Price (EK): <span className="text-emerald-400">{it.product.cost_price ? `${it.product.cost_price} €` : "N/A"}</span>
+                  </span>
+                  <span className="font-mono text-zinc-500">{it.code}</span>
+                </div>
+
+                <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
+                  <img
+                    src={it.product.image_1 || "/placeholder.png"}
+                    alt={it.product.title}
+                    className="h-24 w-24 shrink-0 rounded-xl border border-zinc-700 bg-white object-contain p-1"
+                  />
+
+                  <div className="min-w-0 flex-1">
+                    <p className="text-base font-black uppercase text-red-500">{it.product.artist}</p>
+                    <p className="text-sm font-bold text-white">{it.product.title}</p>
+                    <p className="mt-0.5 text-xs text-zinc-400">
+                      {it.product.subcategory || it.product.category}
+                      {it.size ? ` • Size: ${it.size}` : ""}
+                      {it.qty ? ` • Qty: ${it.qty}` : ""}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col gap-2 sm:w-56">
+                    <input
+                      type="text"
+                      disabled={it.outOfStock}
+                      value={it.sellPrice}
+                      onChange={(e) => updateRow(idx, { sellPrice: e.target.value })}
+                      placeholder="Selling price (e.g. 250 MAD)"
+                      className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm font-bold text-white placeholder-zinc-500 focus:border-yellow-400 focus:outline-none disabled:opacity-40"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => updateRow(idx, { outOfStock: !it.outOfStock })}
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                        it.outOfStock
+                          ? "border-red-500 bg-red-600 text-white"
+                          : "border-zinc-700 bg-zinc-950 text-zinc-300 hover:border-red-500"
+                      }`}
+                    >
+                      <XCircle className="h-3.5 w-3.5" />
+                      {it.outOfStock ? "Out of stock (active)" : "Mark Out of Stock"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            <div className="rounded-2xl border border-yellow-400/40 bg-zinc-900 p-5">
+              <div className="mb-2 flex items-center justify-between">
+                <p className="text-xs font-black uppercase tracking-wider text-yellow-400">
+                  Generated Customer Reply
+                </p>
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-emerald-500"
+                >
+                  {copied ? <><Check className="h-4 w-4" /> Copied!</> : <><Copy className="h-4 w-4" /> Copy Message</>}
+                </button>
+              </div>
+              <pre className="whitespace-pre-wrap rounded-xl border border-zinc-800 bg-zinc-950 p-4 font-sans text-sm text-zinc-100">
+                {generatedMessage}
+              </pre>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
